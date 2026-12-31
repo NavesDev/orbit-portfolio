@@ -1,5 +1,6 @@
 import type { Locale, TimelineKind } from '@portfolio/core';
 
+import type { ContentScope, OFFLINE_ACCESS } from '../lib/auth/constants/scopes';
 import type { StatId } from './site';
 
 /**
@@ -163,5 +164,22 @@ export interface SiteContent {
      * links themselves are named by `platform` (FR-24); this names the group.
      */
     readonly linksLabel: string;
+  };
+  /** The two pages the author sees while connecting a client. No visitor reaches them. */
+  readonly auth: {
+    readonly signInHeading: string;
+    readonly signInBody: string;
+    readonly signInAction: string;
+    readonly notTheAuthor: string;
+    readonly consentHeading: string;
+    readonly consentBody: string;
+    /** Follows the client's name: "sends you back to example.com". */
+    readonly returnsTo: string;
+    readonly loopbackWarning: string;
+    readonly scopeLabels: Readonly<Record<ContentScope | typeof OFFLINE_ACCESS, string>>;
+    readonly allow: string;
+    readonly deny: string;
+    readonly expired: string;
+    readonly failed: string;
   };
 }

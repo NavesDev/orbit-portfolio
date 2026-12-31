@@ -28,12 +28,7 @@ export function toApiError(error: unknown): ApiError | null {
   return null;
 }
 
-/**
- * Runs a handler and serializes what it returns or throws.
- *
- * An unexpected error is logged and answered with a fixed message: its own text
- * may name a host or a query, and the caller can do nothing with either.
- */
+/** Runs a handler and serializes what it returns or throws. */
 export async function respond(
   cacheControl: string,
   handle: () => Promise<unknown>,
@@ -46,30 +41,29 @@ export async function respond(
       status,
       headers: { [HEADER_CONSTANTS.CACHE_CONTROL_HEADER]: cacheControl },
     });
-  } catch (cause) {
-    const known = toApiError(cause);
-
-    if (known === null) {
-      console.error('An API request failed.', cause);
-    }
-
-    const { status: code, ...error } = known ?? {
-      status: 500,
-      code: 'internal_error',
-      message: 'Something went wrong on the server.',
-      field: null,
-    };
-
-    return Response.json(
-      { error: { code: error.code, message: error.message, field: error.field } } satisfies ErrorBody,
-      {
-        status: code,
-        headers: {
-          [HEADER_CONSTANTS.CACHE_CONTROL_HEADER]: HEADER_CONSTANTS.CACHE_CONTROL_NO_STORE,
-        },
-      },
-    );
+  } catch (error) {
+    return toErrorResponse(error);
   }
+}
+
+/**
+ * An unexpected error is logged and answered with a fixed message: its own text
+ * may name a host or a query, and the caller can do nothing with either.
+ */
+export function toErrorResponse(cause: unknown): Response {
+  const known = toApiError(cause);
+
+  if (known === null) {
+    console.error('An API request failed.', cause);
+  }
+
+  const { status, code, message, field } =
+    known ?? new ApiError(500, 'internal_error', 'Something went wrong on the server.');
+
+  return Response.json({ error: { code, message, field } } satisfies ErrorBody, {
+    status,
+    headers: { [HEADER_CONSTANTS.CACHE_CONTROL_HEADER]: HEADER_CONSTANTS.CACHE_CONTROL_NO_STORE },
+  });
 }
 
 /** A public read: no credential, revalidated on every request. */

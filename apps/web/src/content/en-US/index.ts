@@ -81,4 +81,25 @@ export const enUS: SiteContent = {
     action: 'Start a conversation',
     linksLabel: 'Links and contact',
   },
+  auth: {
+    signInHeading: 'Sign in to edit the site',
+    signInBody: "Only the author's account can publish content.",
+    signInAction: 'Sign in with GitHub',
+    notTheAuthor: "Sign-in failed. Only the author's account can edit this site.",
+    consentHeading: 'wants to edit this site',
+    consentBody: 'If you allow it, it can:',
+    returnsTo: 'Allowing sends you back to',
+    loopbackWarning:
+      'The app runs on this computer. Allow it only if you have just started the connection.',
+    scopeLabels: {
+      'content:read': 'Read all content, drafts included',
+      'content:write': 'Create, edit, publish and unpublish',
+      'content:delete': 'Delete content permanently',
+      offline_access: 'Stay connected',
+    },
+    allow: 'Allow',
+    deny: 'Deny',
+    expired: 'This request has expired or is not valid. Connect again from the app.',
+    failed: 'That did not work. Try again.',
+  },
 };

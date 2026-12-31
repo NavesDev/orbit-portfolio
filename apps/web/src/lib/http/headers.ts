@@ -5,6 +5,7 @@
  */
 export const ACCEPT_LANGUAGE_HEADER = 'accept-language';
 export const CACHE_CONTROL_HEADER = 'cache-control';
+export const WWW_AUTHENTICATE_HEADER = 'www-authenticate';
 
 /** NFR-12: a cached `/` redirect would send every later visitor to the first visitor's language. */
 export const CACHE_CONTROL_NO_STORE = 'no-store';

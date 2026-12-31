@@ -82,4 +82,25 @@ export const ptBR: SiteContent = {
     action: 'Iniciar conversa',
     linksLabel: 'Redes e contato',
   },
+  auth: {
+    signInHeading: 'Entrar para editar o site',
+    signInBody: 'Só a conta do autor pode publicar conteúdo.',
+    signInAction: 'Entrar com GitHub',
+    notTheAuthor: 'Não foi possível entrar. Só a conta do autor pode editar este site.',
+    consentHeading: 'quer editar este site',
+    consentBody: 'Se permitir, poderá:',
+    returnsTo: 'Ao permitir, você volta para',
+    loopbackWarning:
+      'O aplicativo roda neste computador. Permita só se você acabou de iniciar a conexão.',
+    scopeLabels: {
+      'content:read': 'Ler todo o conteúdo, inclusive rascunhos',
+      'content:write': 'Criar, editar, publicar e despublicar',
+      'content:delete': 'Apagar conteúdo para sempre',
+      offline_access: 'Continuar conectado',
+    },
+    allow: 'Permitir',
+    deny: 'Recusar',
+    expired: 'Este pedido expirou ou não é válido. Conecte de novo pelo aplicativo.',
+    failed: 'Não foi possível concluir. Tente novamente.',
+  },
 };
