@@ -1,4 +1,5 @@
 import type { SocialLink } from '../../domain/entities/social-link.ts';
+import type { ContentRepository } from './content-repository.ts';
 
 /**
  * Persistence for footer contacts, declared here and implemented by
@@ -9,8 +10,7 @@ import type { SocialLink } from '../../domain/entities/social-link.ts';
  * is ever read in. Which order that is stays the use case's contract; how it
  * is obtained is the repository's business.
  */
-export interface SocialLinkRepository {
+export interface SocialLinkRepository extends ContentRepository<SocialLink> {
   listPublished(): Promise<SocialLink[]>;
   save(link: SocialLink): Promise<void>;
-  delete(id: string): Promise<void>;
 }

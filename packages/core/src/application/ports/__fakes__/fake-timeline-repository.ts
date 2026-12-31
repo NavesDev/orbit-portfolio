@@ -1,4 +1,5 @@
 import type { TimelineEntry } from '../../../domain/entities/timeline-entry.ts';
+import type { SkillLink } from '../../read-models/skill-link.ts';
 import type { TimelinePage, TimelineRepository } from '../timeline-repository.ts';
 
 /**
@@ -14,7 +15,8 @@ import type { TimelinePage, TimelineRepository } from '../timeline-repository.ts
  * passes against this fake is a test that describes the real repository.
  */
 export class FakeTimelineRepository implements TimelineRepository {
-  private readonly entries: readonly TimelineEntry[];
+  private entries: readonly TimelineEntry[];
+  private readonly links = new Map<string, readonly SkillLink[]>();
   private readonly skillNamesByEntryId: ReadonlyMap<string, readonly string[]>;
 
   constructor(
@@ -33,6 +35,29 @@ export class FakeTimelineRepository implements TimelineRepository {
       entries: ordered.slice(offset, offset + limit),
       total: published.length,
     });
+  }
+
+  listAll(): Promise<TimelineEntry[]> {
+    return Promise.resolve([...this.entries].sort(byMostRecent));
+  }
+
+  findById(id: string): Promise<TimelineEntry | null> {
+    return Promise.resolve(this.entries.find((entry) => entry.id === id) ?? null);
+  }
+
+  listSkillLinks(id: string): Promise<SkillLink[]> {
+    return Promise.resolve([...(this.links.get(id) ?? [])]);
+  }
+
+  save(entry: TimelineEntry, links: readonly SkillLink[]): Promise<void> {
+    this.entries = [...this.entries.filter((other) => other.id !== entry.id), entry];
+    this.links.set(entry.id, links);
+    return Promise.resolve();
+  }
+
+  delete(id: string): Promise<void> {
+    this.entries = this.entries.filter((entry) => entry.id !== id);
+    return Promise.resolve();
   }
 
   listSkillNames(entryId: string): Promise<readonly string[]> {

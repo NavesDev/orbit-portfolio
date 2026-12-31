@@ -23,6 +23,14 @@ export class FakeSocialLinkRepository implements SocialLinkRepository {
     return Promise.resolve([...this.links.values()].filter((link) => link.isPublished));
   }
 
+  listAll(): Promise<SocialLink[]> {
+    return Promise.resolve([...this.links.values()]);
+  }
+
+  findById(id: string): Promise<SocialLink | null> {
+    return Promise.resolve(this.links.get(id) ?? null);
+  }
+
   save(link: SocialLink): Promise<void> {
     this.links.set(link.id, link);
     return Promise.resolve();

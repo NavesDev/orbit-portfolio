@@ -1,5 +1,6 @@
 import type { Project } from '../../../domain/entities/project.ts';
 import type { ProjectSkillUsage } from '../../read-models/project-skill-usage.ts';
+import type { SkillLink } from '../../read-models/skill-link.ts';
 import type { ProjectRepository } from '../project-repository.ts';
 
 /**
@@ -13,6 +14,7 @@ import type { ProjectRepository } from '../project-repository.ts';
  */
 export class FakeProjectRepository implements ProjectRepository {
   private readonly projects = new Map<string, Project>();
+  private readonly links = new Map<string, readonly SkillLink[]>();
   private readonly skillUsagesByProjectId: ReadonlyMap<string, readonly ProjectSkillUsage[]>;
 
   constructor(
@@ -30,6 +32,34 @@ export class FakeProjectRepository implements ProjectRepository {
     return Promise.resolve(
       [...this.projects.values()].filter((project) => project.isFeatured && project.isPublished),
     );
+  }
+
+  listPublished(): Promise<Project[]> {
+    return Promise.resolve([...this.projects.values()].filter((project) => project.isPublished));
+  }
+
+  listAll(): Promise<Project[]> {
+    return Promise.resolve([...this.projects.values()]);
+  }
+
+  findById(id: string): Promise<Project | null> {
+    return Promise.resolve(this.projects.get(id) ?? null);
+  }
+
+  listSkillLinks(id: string): Promise<SkillLink[]> {
+    return Promise.resolve([...(this.links.get(id) ?? [])]);
+  }
+
+  save(project: Project, links: readonly SkillLink[]): Promise<void> {
+    this.projects.set(project.id, project);
+    this.links.set(project.id, links);
+    return Promise.resolve();
+  }
+
+  delete(id: string): Promise<void> {
+    this.projects.delete(id);
+    this.links.delete(id);
+    return Promise.resolve();
   }
 
   listSkillUsage(projectId: string): Promise<ProjectSkillUsage[]> {

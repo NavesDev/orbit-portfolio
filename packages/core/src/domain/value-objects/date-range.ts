@@ -52,12 +52,26 @@ export class DateRange {
   }
 }
 
+/**
+ * The pattern alone accepts `2026-02-31`. `Date` rolls that over to March, so a
+ * date is real only when it survives the round trip.
+ */
+function isCalendarDate(value: string): boolean {
+  if (!DATE_RANGE_CONSTANTS.ISO_DATE_PATTERN.test(value)) {
+    return false;
+  }
+
+  const parsed = new Date(`${value}T00:00:00Z`);
+
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+}
+
 function requireIsoDateOrNull(value: string | null): void {
   if (value === null) {
     return;
   }
 
-  if (typeof value !== 'string' || !DATE_RANGE_CONSTANTS.ISO_DATE_PATTERN.test(value)) {
+  if (typeof value !== 'string' || !isCalendarDate(value)) {
     throw new InvalidDateRangeError(
       DATE_RANGE_VIOLATIONS.MALFORMED_DATE,
       `"${String(value)}" is not a "YYYY-MM-DD" date.`,

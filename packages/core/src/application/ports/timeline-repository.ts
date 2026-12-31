@@ -1,4 +1,5 @@
 import type { TimelineEntry } from '../../domain/entities/timeline-entry.ts';
+import type { SkillLinkedRepository } from './content-repository.ts';
 
 /**
  * One page of the trajectory, plus how many published entries exist in all.
@@ -36,7 +37,7 @@ export interface TimelinePage {
  * `usage_note` belongs to the skills modal, which `SkillRepository.findUsage`
  * will serve in roadmap 3.7.
  */
-export interface TimelineRepository {
+export interface TimelineRepository extends SkillLinkedRepository<TimelineEntry> {
   listPublished(limit: number, offset: number): Promise<TimelinePage>;
   listSkillNames(entryId: string): Promise<readonly string[]>;
 }

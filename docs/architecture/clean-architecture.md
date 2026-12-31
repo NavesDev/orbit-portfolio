@@ -51,6 +51,8 @@ src/
       timeline/        GetTimeline
       skills/          GetSkillGraph, GetSkillUsage
       social/          ListSocialLinks
+      content/         ManageProjects, ManageTimeline, ManageSkills,
+                       ManageSocialLinks — list, get, create, update, delete
     dto/               Use-case input/output shapes
   infrastructure/
     persistence/       @portfolio/db
@@ -149,8 +151,9 @@ exists yet: FR-13's "ongoing" is an open period, a null column, and
 that reads a date it did not receive — an expired certification would be one —
 rather than shipping as a port with no caller.
 
-**Saving a root saves its skill links in the same transaction.** `save` takes the
-complete list of links and replaces what was stored. A repository translates the
+**Saving a root saves its skill links in the same statement**, so both are stored
+or neither is. `save` takes the complete list of links and replaces what was
+stored. A repository translates the
 two failures only the database can see, a taken unique value and a skill still in
 use, into `ContentConflictError`; a driver error never leaves `packages/db`.
 

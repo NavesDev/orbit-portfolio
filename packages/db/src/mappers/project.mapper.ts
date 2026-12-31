@@ -14,6 +14,8 @@ import {
   Url,
 } from '@portfolio/core';
 
+import { toJsonb } from './json.ts';
+
 /**
  * The `projects` row, exactly as the driver returns it.
  *
@@ -71,5 +73,24 @@ export const projectMapper = {
       isPublished: row.is_published,
       sortOrder: row.sort_order,
     });
+  },
+  toRow(project: Project) {
+    return {
+      id: project.id,
+      slug: project.slug.toString(),
+      title: toJsonb(project.title),
+      category: toJsonb(project.category),
+      description: toJsonb(project.description),
+      tags: toJsonb(project.tags),
+      repo_url: project.repoUrl?.toString() ?? null,
+      live_url: project.liveUrl?.toString() ?? null,
+      progress_percent: project.progress.value,
+      started_on: project.period.startedOn,
+      ended_on: project.period.endedOn,
+      visual_svg: project.visualSvg?.toString() ?? null,
+      is_featured: project.isFeatured,
+      is_published: project.isPublished,
+      sort_order: project.sortOrder,
+    } satisfies ProjectRow;
   },
 };

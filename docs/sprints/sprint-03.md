@@ -40,8 +40,6 @@ previews.
 - `SocialLinkRepository` has `save` and `delete`. `ProjectRepository` and
   `TimelineRepository` only read.
 - `Skill` has a table and seed rows, but no entity, port or repository.
-- `BaseRepository` has no transaction support. Saving a project together with
-  its skills needs one.
 - `Skeleton` currently means "this value is absent", not "this is loading".
 
 ## API surface
@@ -65,7 +63,7 @@ Authenticated, under `/api/v1/admin`, for `projects`, `timeline`, `skills` and
 | `GET /{resource}` and `GET /{resource}/{id}` — drafts included, every locale | `content:read` |
 | `POST /{resource}` | `content:write` |
 | `PATCH /{resource}/{id}` — an absent field is unchanged, `null` clears it | `content:write` |
-| `DELETE /{resource}/{id}` | `content:delete` |
+| `DELETE /{resource}/{id}?confirm=` — the item's slug, name, platform or `en-US` title | `content:delete` |
 
 Publishing is a `PATCH` of `isPublished`. Skills have no draft state, because
 their table has no `is_published` column. The admin prefix keeps cached public
@@ -98,8 +96,7 @@ Each task is one issue and one pull request.
 ### 2. Write side of the core and database
 
 - **Description:** Add the `Skill` entity and repository, write operations for
-  projects and timeline entries, transaction support, and create, update and
-  delete use cases for the four resources. Depends on task 1.
+  projects and timeline entries, and create, update and delete use cases for the four resources. Depends on task 1.
 - **Acceptance criteria:**
   - Every invariant is enforced on update as well as on create (NFR-08).
   - A project or timeline entry and its skills are saved atomically; a failure
