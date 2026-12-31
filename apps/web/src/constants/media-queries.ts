@@ -9,4 +9,5 @@
  * These are only for what has to be decided in JavaScript. A rule that CSS can
  * express belongs in a stylesheet, where `@media` needs no listener at all.
  */
+export const NARROW_SCREEN_QUERY = '(max-width: 900px)';
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';

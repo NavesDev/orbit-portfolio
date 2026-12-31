@@ -17,11 +17,8 @@ interface ProjectPageProps {
  * sprint — see sprint-01.md U-7).
  *
  * Static, same as the home page (NFR-01): `generateStaticParams` pre-renders
- * every featured project's slug in both locales, since those are the only
- * slugs anything in the UI currently links to — there is no `/projetos`
- * list page yet (roadmap 4.1) to reach an unfeatured one from. A slug outside
- * that set still resolves on demand rather than 404ing outright, so a
- * project that stops being featured keeps its page working.
+ * every published project's slug in both locales. A slug published later still
+ * resolves on demand rather than 404ing outright.
  */
 export const revalidate = 3600;
 

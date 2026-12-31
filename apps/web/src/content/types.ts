@@ -1,4 +1,4 @@
-import type { Locale, TimelineKind } from '@portfolio/core';
+import type { Locale, SkillCategory, TimelineKind } from '@portfolio/core';
 
 import type { ContentScope, OFFLINE_ACCESS } from '../lib/auth/constants/scopes';
 import type { StatId } from './site';
@@ -83,6 +83,9 @@ export interface SiteContent {
     readonly tagsHeading: string;
     readonly skillsHeading: string;
     readonly backCta: string;
+    /** Heading of the page that lists every project (FR-25). */
+    readonly allHeading: string;
+    readonly allEmpty: string;
     /** Opens a screenshot's alternative text, before the project's title. */
     readonly screenshotLabel: string;
     readonly gallery: {
@@ -127,6 +130,23 @@ export interface SiteContent {
     readonly closeModal: string;
     readonly credentialCta: string;
     readonly skillsHeading: string;
+  };
+  /** The skills orbit (FR-16 to FR-20, roadmap 3.7). */
+  readonly skills: {
+    readonly kicker: string;
+    readonly heading: string;
+    /** Says what the distance from the center means. */
+    readonly hint: string;
+    /** What the rings turn around. */
+    readonly center: string;
+    readonly filterLabel: string;
+    readonly allCategories: string;
+    readonly categoryLabels: Readonly<Record<SkillCategory, string>>;
+    readonly pause: string;
+    readonly play: string;
+    readonly empty: string;
+    readonly project: string;
+    readonly closeModal: string;
   };
   /**
    * The site-wide 404 (roadmap 4.3), rendered inside `[locale]/layout.tsx` —
@@ -197,7 +217,7 @@ export interface SiteContent {
   /** What a section says while its content is on the way, or when it does not arrive. */
   readonly loading: {
     /** Announced to a screen reader; the placeholder is what is seen. */
-    readonly messages: Readonly<Record<'projects' | 'project' | 'timeline' | 'band' | 'links', string>>;
+    readonly messages: Readonly<Record<'projects' | 'project' | 'timeline' | 'skills' | 'band' | 'links', string>>;
     readonly failed: string;
     readonly retry: string;
   };

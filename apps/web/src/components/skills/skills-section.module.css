@@ -1,0 +1,227 @@
+.section {
+  padding: 90px var(--pad-x);
+}
+
+.head {
+  max-width: 520px;
+}
+
+.kicker {
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+
+.heading {
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.hint {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.empty {
+  margin-top: 36px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.controls .filters {
+  margin-top: 0;
+}
+
+.controls {
+  margin-top: 36px;
+}
+
+.filter,
+.pause,
+.listed,
+.skill {
+  border: 0.5px solid var(--line-strong);
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter {
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.filter:not([aria-pressed='true']):hover,
+.listed:hover {
+  border-color: var(--blue-line);
+  color: var(--blue);
+}
+
+.pause {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--ink-soft);
+}
+
+.pause:hover {
+  color: var(--blue);
+}
+
+.sky {
+  position: relative;
+  /* Its own stacking order, so no label rises above the nav. */
+  isolation: isolate;
+  max-width: 1180px;
+  height: 560px;
+  margin: 20px auto 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 26px;
+  white-space: nowrap;
+}
+
+.skill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 9px 14px;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.skill:hover,
+.skill:focus-visible {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+/* Another category's skill, reduced to a dot on its ring. */
+.skill:disabled {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  font-size: 0;
+  cursor: default;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  list-style: none;
+}
+
+.listed {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.ghostRing {
+  position: absolute;
+  inset: 24px 66px;
+  border: 0.5px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.ghostRing:nth-child(2) {
+  scale: 0.65;
+}
+
+.ghostRing:nth-child(3) {
+  scale: 0.3;
+}
+
+@media (max-width: 900px) {
+  .sky {
+    width: min(100%, 420px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .center {
+    font-size: 15px;
+  }
+
+  .ghostRing {
+    inset: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .section {
+    padding: 56px var(--pad-x);
+  }
+
+  /* One row for as long as it fits, with "pause" always at its far end. */
+  .controls {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 6px;
+  }
+
+  .controls .filters {
+    display: contents;
+  }
+
+  .filter {
+    padding: 0 13px;
+  }
+
+  .pause {
+    margin-left: auto;
+  }
+}

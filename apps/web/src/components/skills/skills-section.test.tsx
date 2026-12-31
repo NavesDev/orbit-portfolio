@@ -1,0 +1,141 @@
+import type { SkillCategory, SkillView } from '@portfolio/core';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { NARROW_SCREEN_QUERY, REDUCED_MOTION_QUERY } from '../../constants/media-queries';
+import { getContent } from '../../content/index';
+import { stubApi } from '../../lib/api/__tests__/stub-api';
+import { SkillsSection } from './skills-section';
+
+const { skills: content, loading } = getContent('pt-BR');
+
+const skill = (name: string, category: SkillCategory): SkillView => ({
+  name,
+  category,
+  usages: [
+    { title: 'Recurve', projectSlug: 'recurve', organization: null, note: 'Servidor em camadas.' },
+    { title: 'Estagiário', projectSlug: null, organization: 'Sea Tecnologia', note: null },
+  ],
+});
+
+const SKILLS = [skill('Java', 'backend'), skill('React', 'frontend')];
+
+/** Answers the media queries named, and no other. */
+function matching(...queries: string[]) {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query) =>
+      ({
+        matches: queries.includes(query),
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  );
+}
+
+function renderSection(skills: readonly SkillView[] = SKILLS) {
+  stubApi({ '/api/v1/skills?locale=pt-BR': { skills } });
+
+  return render(<SkillsSection content={content} loading={loading} locale="pt-BR" />);
+}
+
+const filter = (name: string) => screen.getByRole('button', { name });
+
+let cancel: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  let id = 0;
+
+  cancel = vi.fn();
+  vi.stubGlobal('requestAnimationFrame', vi.fn(() => ++id));
+  vi.stubGlobal('cancelAnimationFrame', cancel);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('SkillsSection', () => {
+  it('opens everywhere a skill was used, and gives the focus back (FR-17, FR-18, NFR-05)', async () => {
+    renderSection();
+    const java = await screen.findByRole('button', { name: 'Java' });
+
+    await userEvent.click(java);
+
+    const dialog = within(screen.getByRole('dialog', { name: 'Java' }));
+
+    expect(dialog.getByRole('link', { name: 'Recurve' })).toHaveAttribute(
+      'href',
+      '/pt-BR/projetos/recurve',
+    );
+    expect(dialog.getByText('Servidor em camadas.')).toBeInTheDocument();
+    expect(dialog.getByText('Sea Tecnologia')).toBeInTheDocument();
+
+    await userEvent.click(dialog.getByRole('button', { name: content.closeModal }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(java).toHaveFocus();
+  });
+
+  it('filters by category, and back to all (FR-16)', async () => {
+    renderSection();
+    await screen.findByRole('button', { name: 'Java' });
+
+    await userEvent.click(filter(content.categoryLabels.frontend));
+
+    expect(filter('Java')).toBeDisabled();
+    expect(filter('React')).toBeEnabled();
+    expect(filter(content.categoryLabels.frontend)).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(filter(content.allCategories));
+
+    expect(filter('Java')).toBeEnabled();
+  });
+
+  it('lists one category at a time on a narrow screen', async () => {
+    matching(NARROW_SCREEN_QUERY);
+    renderSection();
+
+    expect(await screen.findByRole('button', { name: 'Java' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'React' })).not.toBeInTheDocument();
+
+    await userEvent.click(filter(content.categoryLabels.frontend));
+
+    expect(filter('React')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Java' })).not.toBeInTheDocument();
+  });
+
+  it('can be paused, and leaves no loop behind', async () => {
+    const { unmount } = renderSection();
+    await screen.findByRole('button', { name: 'Java' });
+
+    await waitFor(() => expect(requestAnimationFrame).toHaveBeenCalledTimes(1));
+
+    await userEvent.click(filter(content.pause));
+
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(filter(content.play));
+    await waitFor(() => expect(requestAnimationFrame).toHaveBeenCalledTimes(2));
+    unmount();
+
+    expect(cancel).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not move for a visitor who asked for less motion', async () => {
+    matching(REDUCED_MOTION_QUERY);
+    renderSection();
+    await screen.findByRole('button', { name: 'Java' });
+
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: content.pause })).not.toBeInTheDocument();
+  });
+
+  it('says so when no skill is published', async () => {
+    renderSection([]);
+
+    expect(await screen.findByText(content.empty)).toBeInTheDocument();
+  });
+});
