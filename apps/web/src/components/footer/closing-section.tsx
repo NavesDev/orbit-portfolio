@@ -1,10 +1,8 @@
-import type { SocialLinkView } from '@portfolio/core';
-
 import type { SiteContent } from '../../content/types';
-import { findContactUrl } from '../../lib/social/contact-url';
 import { CLOSING_SECTION_ID } from '../ui/section-registry';
 import { ClosingOrb } from './closing-orb';
 import styles from './closing-section.module.css';
+import { LiveClosingAction } from './contact-links';
 
 /**
  * The closing section (OQ-04, WN-04).
@@ -25,13 +23,9 @@ import styles from './closing-section.module.css';
  */
 export function ClosingSection({
   content,
-  links,
 }: {
   readonly content: SiteContent['closing'];
-  readonly links: readonly SocialLinkView[];
 }) {
-  const contactUrl = findContactUrl(links);
-
   return (
     <section id={CLOSING_SECTION_ID} className={styles.closing}>
       <ClosingOrb />
@@ -42,21 +36,7 @@ export function ClosingSection({
         {content.headline.trail}
       </h2>
 
-      {contactUrl === null ? null : (
-        <a className={styles.action} href={contactUrl}>
-          {content.action}
-          <svg
-            className={styles.arrow}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </a>
-      )}
+      <LiveClosingAction label={content.action} />
     </section>
   );
 }

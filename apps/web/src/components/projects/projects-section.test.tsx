@@ -1,8 +1,9 @@
 import type { ListFeaturedProjectsOutput } from '@portfolio/core';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getContent } from '../../content/index';
+import { stubApi } from '../../lib/api/__tests__/stub-api';
 import { ProjectsSection } from './projects-section';
 
 const RESULT: ListFeaturedProjectsOutput = {
@@ -30,32 +31,44 @@ const RESULT: ListFeaturedProjectsOutput = {
   ],
 };
 
-describe('ProjectsSection', () => {
-  it('renders one card per featured project, numbered by position (U-6)', () => {
-    render(<ProjectsSection content={getContent('en-US').projects} result={RESULT} locale="en-US" />);
+function renderIn(locale: 'en-US' | 'pt-BR') {
+  const { projects, loading } = getContent(locale);
 
-    expect(screen.getByText('01 — Category A')).toBeInTheDocument();
+  render(<ProjectsSection content={projects} loading={loading} locale={locale} />);
+
+  return { projects, loading };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('ProjectsSection', () => {
+  it('asks the API for the visitor language and numbers the cards by position (U-6)', async () => {
+    const fetch = stubApi({ '/api/v1/projects?locale=en-US&featured=true': RESULT });
+    renderIn('en-US');
+
+    expect(await screen.findByText('01 — Category A')).toBeInTheDocument();
     expect(screen.getByText('02 — Category B')).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('links "see all projects" to the current locale', () => {
-    render(<ProjectsSection content={getContent('pt-BR').projects} result={RESULT} locale="pt-BR" />);
+  it('shows its heading and the link to all projects before anything has loaded', () => {
+    stubApi({});
+    const { projects, loading } = renderIn('pt-BR');
 
-    expect(screen.getByRole('link', { name: getContent('pt-BR').projects.viewAll })).toHaveAttribute(
+    expect(screen.getByRole('heading', { name: projects.heading })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(loading.messages.projects);
+    expect(screen.getByRole('link', { name: projects.viewAll })).toHaveAttribute(
       'href',
       '/pt-BR/projetos',
     );
   });
 
-  it('renders nothing card-shaped when there are no featured projects', () => {
-    render(
-      <ProjectsSection
-        content={getContent('en-US').projects}
-        result={{ projects: [] }}
-        locale="en-US"
-      />,
-    );
+  it('says so when there are no featured projects', async () => {
+    stubApi({ '/api/v1/projects': { projects: [] } });
+    const { projects } = renderIn('en-US');
 
-    expect(screen.queryAllByRole('button', { name: getContent('en-US').projects.detailsCta })).toHaveLength(0);
+    expect(await screen.findByText(projects.empty)).toBeInTheDocument();
   });
 });

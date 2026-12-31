@@ -4,8 +4,8 @@ import type { GetTimelineOutput, Locale, TimelineEntryView } from '@portfolio/co
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 
 import type { SiteContent } from '../../content/types';
+import { fetchContent, timelinePage } from '../../lib/api/content-api';
 import { subscribeToScroll } from '../../lib/scroll/scroll-store';
-import { loadMoreTimeline } from '../../lib/timeline/timeline-actions';
 import { computeSpineFill, isNodePassed } from '../../lib/timeline/spine';
 import * as TRACK_CONSTANTS from './constants/track';
 import { TimelineItem } from './timeline-item';
@@ -34,12 +34,12 @@ export function TimelineTrack({
   initial,
   content,
   locale,
-  loadMore = loadMoreTimeline,
+  loadMore = (from, offset) => fetchContent(timelinePage(from, offset)),
 }: {
   readonly initial: GetTimelineOutput;
   readonly content: SiteContent['timeline'];
   readonly locale: Locale;
-  readonly loadMore?: (locale: string, offset: number) => Promise<GetTimelineOutput>;
+  readonly loadMore?: (locale: Locale, offset: number) => Promise<GetTimelineOutput>;
 }) {
   const [entries, setEntries] = useState<readonly TimelineEntryView[]>(initial.entries);
   const [total, setTotal] = useState(initial.total);

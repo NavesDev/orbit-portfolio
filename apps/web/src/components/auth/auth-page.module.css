@@ -1,0 +1,111 @@
+/* The same quiet, centred card as the global 404 page. */
+.body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.heading {
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 500;
+  line-height: 1.25;
+  margin-bottom: 14px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.scopes {
+  list-style: none;
+  margin: 14px 0 24px;
+  padding: 0;
+}
+
+.scopes li {
+  padding: 12px 0;
+  border-top: 0.5px solid var(--line);
+  font-size: 14px;
+}
+
+.scopes li:last-child {
+  border-bottom: 0.5px solid var(--line);
+}
+
+.host {
+  color: var(--ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 40px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 0.5px solid transparent;
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.primary:hover,
+.primary:focus-visible {
+  background: var(--blue);
+}
+
+.secondary {
+  background: none;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.secondary:hover,
+.secondary:focus-visible {
+  border-color: var(--blue-line);
+  color: var(--blue);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+}
+
+.error {
+  margin-top: 14px;
+  min-height: 1.6em;
+  font-size: 14px;
+  color: var(--ink-soft);
+}

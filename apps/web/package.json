@@ -12,15 +12,23 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@better-auth/cimd": "1.7.32",
+    "@better-auth/mcp": "1.7.32",
+    "@better-auth/oauth-provider": "1.7.32",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@portfolio/core": "workspace:*",
     "@portfolio/db": "workspace:*",
     "@portfolio/infra": "workspace:*",
+    "better-auth": "1.7.32",
+    "mcp-handler": "2.6.0",
     "next": "^16.5.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-markdown": "^9.0.1"
+    "react-markdown": "^9.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.5.2",

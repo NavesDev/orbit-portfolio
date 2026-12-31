@@ -1,8 +1,8 @@
-import type { ListFeaturedProjectsOutput, Locale } from '@portfolio/core';
+import type { Locale } from '@portfolio/core';
 
 import type { SiteContent } from '../../content/types';
 import { PROJECTS_SECTION_ID } from '../ui/section-registry';
-import { ProjectCard } from './project-card';
+import { FeaturedProjects } from './featured-projects';
 import styles from './projects-section.module.css';
 
 /**
@@ -18,11 +18,11 @@ import styles from './projects-section.module.css';
  */
 export function ProjectsSection({
   content,
-  result,
+  loading,
   locale,
 }: {
   readonly content: SiteContent['projects'];
-  readonly result: ListFeaturedProjectsOutput;
+  readonly loading: SiteContent['loading'];
   readonly locale: Locale;
 }) {
   return (
@@ -32,15 +32,7 @@ export function ProjectsSection({
         <h2 className={styles.heading}>{content.heading}</h2>
       </div>
 
-      {result.projects.map((card, index) => (
-        <ProjectCard
-          key={card.slug}
-          ordinal={index + 1}
-          card={card}
-          content={content}
-          locale={locale}
-        />
-      ))}
+      <FeaturedProjects content={content} loading={loading} locale={locale} />
 
       <a className={styles.viewAll} href={`/${locale}/projetos`}>
         {content.viewAll}

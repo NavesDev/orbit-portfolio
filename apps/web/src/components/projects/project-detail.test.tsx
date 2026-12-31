@@ -20,7 +20,7 @@ const DETAIL: ProjectDetailView = {
 };
 
 function renderDetail(detail: ProjectDetailView = DETAIL) {
-  return render(<ProjectDetail detail={detail} content={getContent('en-US').projects} locale="en-US" />);
+  return render(<ProjectDetail detail={detail} content={getContent('en-US').projects} />);
 }
 
 describe('ProjectDetail', () => {
@@ -68,14 +68,5 @@ describe('ProjectDetail', () => {
     expect(
       screen.queryByRole('link', { name: getContent('en-US').projects.repoCta }),
     ).not.toBeInTheDocument();
-  });
-
-  it('links back to the home page in the current locale', () => {
-    renderDetail();
-
-    expect(screen.getByRole('link', { name: getContent('en-US').projects.backCta })).toHaveAttribute(
-      'href',
-      '/en-US',
-    );
   });
 });

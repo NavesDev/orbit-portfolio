@@ -176,3 +176,6 @@ export { ManageProjects } from './application/use-cases/content/manage-projects.
 export { ManageSkills } from './application/use-cases/content/manage-skills.ts';
 export { ManageSocialLinks } from './application/use-cases/content/manage-social-links.ts';
 export { ManageTimeline } from './application/use-cases/content/manage-timeline.ts';
+export type { SkillView } from './application/dto/skill-view.ts';
+export { ListProjects, type ListProjectsOutput } from './application/use-cases/projects/list-projects.ts';
+export { ListSkills, type ListSkillsOutput } from './application/use-cases/skills/list-skills.ts';

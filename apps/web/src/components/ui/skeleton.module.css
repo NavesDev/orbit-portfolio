@@ -20,6 +20,11 @@
   animation: skeleton-sheen 3.2s var(--ease) infinite;
 }
 
+/* Something is on its way, and this is the tempo that says so. */
+.loading {
+  animation-duration: 1.5s;
+}
+
 @keyframes skeleton-sheen {
   to {
     background-position: -60% 0;

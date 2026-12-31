@@ -1,13 +1,10 @@
 import type { Locale } from '@portfolio/core';
 
-import { STAT_IDS } from '../../content/site';
 import type { SiteContent } from '../../content/types';
-import type { StatFigures } from '../../lib/stats/figures';
-import { hasMissingFigure } from '../../lib/stats/figures';
 import { BAND_SECTION_ID } from '../ui/section-registry';
 import { BandBackdrop } from './band-backdrop';
+import { LiveFigures } from './live-figures';
 import styles from './stat-band.module.css';
-import { StatFigure } from './stat-figure';
 
 /**
  * The stat band (FR-21, FR-22).
@@ -27,30 +24,18 @@ import { StatFigure } from './stat-figure';
  */
 export function StatBand({
   content,
-  figures,
+  loading,
   locale,
 }: {
   readonly content: SiteContent['band'];
-  readonly figures: StatFigures;
+  readonly loading: SiteContent['loading'];
   readonly locale: Locale;
 }) {
   return (
     <section id={BAND_SECTION_ID} className={styles.band} aria-label={content.label}>
       <BandBackdrop />
 
-      <div className={styles.figures}>
-        {STAT_IDS.map((id) => (
-          <StatFigure
-            key={id}
-            value={figures[id]}
-            label={content.statLabels[id]}
-            unavailableLabel={content.unavailable}
-            locale={locale}
-          />
-        ))}
-      </div>
-
-      {hasMissingFigure(figures) ? <p className={styles.note}>{content.missingNote}</p> : null}
+      <LiveFigures content={content} loading={loading} locale={locale} />
     </section>
   );
 }

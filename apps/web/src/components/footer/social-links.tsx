@@ -45,27 +45,25 @@ export function SocialLinks({
   readonly label: string;
 }) {
   return (
-    <footer className={styles.footer}>
-      <ul className={styles.list} aria-label={label}>
-        {links.map((link, position) => (
-          <li key={position}>
-            <a
-              className={styles.link}
-              href={link.url}
-              aria-label={link.platform}
-              {...(opensAPage(link.url)
-                ? { target: '_blank', rel: 'noopener noreferrer' }
-                : {})}
-            >
-              <span
-                className={styles.icon}
-                aria-hidden="true"
-                dangerouslySetInnerHTML={{ __html: link.iconSvg }}
-              />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </footer>
+    <ul className={styles.list} aria-label={label}>
+      {links.map((link, position) => (
+        <li key={position}>
+          <a
+            className={styles.link}
+            href={link.url}
+            aria-label={link.platform}
+            {...(opensAPage(link.url)
+              ? { target: '_blank', rel: 'noopener noreferrer' }
+              : {})}
+          >
+            <span
+              className={styles.icon}
+              aria-hidden="true"
+              dangerouslySetInnerHTML={{ __html: link.iconSvg }}
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

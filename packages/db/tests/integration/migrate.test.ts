@@ -29,6 +29,18 @@ describe('migrate', () => {
         `SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public' ORDER BY 1`,
       ),
     ).toEqual([
+      'auth_accounts',
+      'auth_jwks',
+      'auth_oauth_access_tokens',
+      'auth_oauth_client_assertions',
+      'auth_oauth_client_resources',
+      'auth_oauth_clients',
+      'auth_oauth_consents',
+      'auth_oauth_refresh_tokens',
+      'auth_oauth_resources',
+      'auth_sessions',
+      'auth_users',
+      'auth_verifications',
       'project_skill',
       'projects',
       'schema_migrations',
@@ -70,6 +82,7 @@ describe('migrate', () => {
       await names(
         `SELECT indexname AS name FROM pg_indexes
           WHERE schemaname = 'public' AND indexname LIKE ANY (ARRAY['ix_%', 'ux_%'])
+            AND tablename NOT LIKE 'auth\_%'
           ORDER BY 1`,
       ),
     ).toEqual([

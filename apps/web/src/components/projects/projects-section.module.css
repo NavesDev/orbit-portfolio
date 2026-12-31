@@ -29,6 +29,28 @@
   line-height: 1.2;
 }
 
+/* Three lines of the summary's 15px text at 1.6. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 52ch;
+}
+
+/* On a phone the tags wrap onto a second row. */
+.tagBars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empty {
+  padding: 48px 0;
+  border-top: 0.5px solid var(--line);
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
 .viewAll {
   display: flex;
   align-items: center;

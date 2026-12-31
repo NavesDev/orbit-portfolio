@@ -1,10 +1,10 @@
-import type { GetTimelineOutput, Locale } from '@portfolio/core';
+import type { Locale } from '@portfolio/core';
 
 import type { SiteContent } from '../../content/types';
 import { TIMELINE_SECTION_ID } from '../ui/section-registry';
 import * as SECTION_CONSTANTS from './constants/section';
+import { LiveTimeline } from './live-timeline';
 import styles from './timeline-section.module.css';
-import { TimelineTrack } from './timeline-track';
 
 /**
  * The timeline section (FR-11–FR-15, roadmap 3.6).
@@ -20,11 +20,11 @@ import { TimelineTrack } from './timeline-track';
  */
 export function TimelineSection({
   content,
-  initial,
+  loading,
   locale,
 }: {
   readonly content: SiteContent['timeline'];
-  readonly initial: GetTimelineOutput;
+  readonly loading: SiteContent['loading'];
   readonly locale: Locale;
 }) {
   return (
@@ -40,7 +40,7 @@ export function TimelineSection({
         </h2>
       </div>
 
-      <TimelineTrack initial={initial} content={content} locale={locale} />
+      <LiveTimeline content={content} loading={loading} locale={locale} />
     </section>
   );
 }

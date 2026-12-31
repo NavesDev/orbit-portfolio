@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getContent } from '../../content/index';
 import { STAT_IDS } from '../../content/site';
+import { stubApi } from '../../lib/api/__tests__/stub-api';
 import { COUNT_UP_INTERVAL_MS, COUNT_UP_STEPS } from '../../lib/stats/count-up';
+import { BandFigures } from './band-figures';
 import { StatBand } from './stat-band';
 
 const FIGURES = { commits: 1847, pullRequests: 73, coffee: 454, years: 4 } as const;
@@ -71,11 +73,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('StatBand', () => {
+describe('the stat band', () => {
   it('labels every figure in the requested locale (FR-21)', () => {
     const { band } = getContent('pt-BR');
 
-    render(<StatBand {...props('pt-BR')} />);
+    render(<BandFigures {...props('pt-BR')} />);
 
     for (const id of STAT_IDS) {
       expect(screen.getByText(band.statLabels[id])).toBeInTheDocument();
@@ -83,20 +85,20 @@ describe('StatBand', () => {
   });
 
   it('accounts for a figure it could not read, in the visitor language (FR-22)', () => {
-    render(<StatBand {...props('en-US')} figures={WITHOUT_SOURCE} />);
+    render(<BandFigures {...props('en-US')} figures={WITHOUT_SOURCE} />);
 
     expect(screen.getByText(getContent('en-US').band.missingNote)).toBeInTheDocument();
     expect(screen.queryByText(getContent('pt-BR').band.missingNote)).not.toBeInTheDocument();
   });
 
   it('says nothing when every figure is there', () => {
-    render(<StatBand {...props('pt-BR')} />);
+    render(<BandFigures {...props('pt-BR')} />);
 
     expect(screen.queryByText(getContent('pt-BR').band.missingNote)).not.toBeInTheDocument();
   });
 
   it('draws a placeholder instead of a stand-in number (FR-22)', () => {
-    render(<StatBand {...props('pt-BR')} figures={WITHOUT_SOURCE} />);
+    render(<BandFigures {...props('pt-BR')} figures={WITHOUT_SOURCE} />);
 
     const { statLabels, unavailable } = getContent('pt-BR').band;
 
@@ -105,14 +107,14 @@ describe('StatBand', () => {
   });
 
   it('keeps the figures it can still work out from the calendar', () => {
-    render(<StatBand {...props('pt-BR')} figures={WITHOUT_SOURCE} />);
+    render(<BandFigures {...props('pt-BR')} figures={WITHOUT_SOURCE} />);
 
     expect(screen.getByText('454')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
   });
 
   it('does not count up a figure that is not there', () => {
-    render(<StatBand {...props('en-US')} figures={WITHOUT_SOURCE} />);
+    render(<BandFigures {...props('en-US')} figures={WITHOUT_SOURCE} />);
 
     enterView();
     finishCounting();
@@ -121,21 +123,22 @@ describe('StatBand', () => {
   });
 
   it('names the section, which has no visible heading of its own', () => {
-    render(<StatBand {...props('pt-BR')} />);
+    const { band, loading } = getContent('pt-BR');
+    stubApi({});
+    render(<StatBand content={band} loading={loading} locale="pt-BR" />);
 
-    expect(
-      screen.getByRole('region', { name: getContent('pt-BR').band.label }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: band.label })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(loading.messages.band);
   });
 
-  it('renders the final figures before any animation, so no-JS keeps them', () => {
-    render(<StatBand {...props('en-US')} />);
+  it('renders the final figures before any animation', () => {
+    render(<BandFigures {...props('en-US')} />);
 
     expect(screen.getByText('1,847')).toBeInTheDocument();
   });
 
   it('counts up from zero when first scrolled into view, and arrives (FR-21)', () => {
-    render(<StatBand {...props('en-US')} />);
+    render(<BandFigures {...props('en-US')} />);
 
     enterView();
 
@@ -148,7 +151,7 @@ describe('StatBand', () => {
   });
 
   it('counts once — a second view does not restart it', () => {
-    render(<StatBand {...props('en-US')} />);
+    render(<BandFigures {...props('en-US')} />);
 
     enterView();
     finishCounting();
@@ -159,7 +162,7 @@ describe('StatBand', () => {
   });
 
   it('formats the figures for the reader — 1.847 in Portuguese', () => {
-    render(<StatBand {...props('pt-BR')} />);
+    render(<BandFigures {...props('pt-BR')} />);
 
     expect(screen.getByText('1.847')).toBeInTheDocument();
   });

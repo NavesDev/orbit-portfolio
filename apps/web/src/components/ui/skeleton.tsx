@@ -27,16 +27,19 @@ export function Skeleton({
   height,
   radius = SKELETON_DEFAULT_RADIUS,
   label,
+  isLoading = false,
 }: {
   /** Any CSS length: `2.4ch`, `100%`, `48px`. */
   readonly width: string;
   readonly height: string;
   readonly radius?: string;
   readonly label?: string | undefined;
+  /** Content is on its way. Without it, the bar stands for something absent. */
+  readonly isLoading?: boolean;
 }) {
   return (
     <span
-      className={styles.skeleton}
+      className={isLoading ? `${styles.skeleton} ${styles.loading}` : styles.skeleton}
       style={{ width, height, borderRadius: radius }}
       {...(label === undefined ? { 'aria-hidden': true } : {})}
     >
