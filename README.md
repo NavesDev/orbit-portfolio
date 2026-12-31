@@ -52,7 +52,7 @@ application whose content is data — a project is an insert, not a commit.
 | :-- | :-- |
 | 🌍 | **Bilingual `pt-BR` / `en`** — the visitor's browser language decides, `pt-BR` covers anything untranslated |
 | 🔀 | **Per-locale routes** — every page is addressable in both languages, and the manual switch outranks the browser |
-| 🚀 | **Animated hero** — headline, availability badge driven by a boolean, and an interactive particle field |
+| 🚀 | **Animated hero** — headline, availability badge driven by a boolean, an interactive particle field, and an opening where a 3D head of the author spins among the skills |
 | 💼 | **Project showcase** — featured cards with category, tags, progress bar and a detail view with the skills applied |
 | 📄 | **Shareable project pages** — a public list plus one canonical page per project, same slug in every language |
 | 🕒 | **Scroll-aware timeline** — professional, academic and certification entries, ongoing ones worded per kind and locale |

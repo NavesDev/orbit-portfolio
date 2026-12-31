@@ -75,7 +75,7 @@ apps/web/
     │           └── health/
     │               └── route.ts
     ├── components/
-    │   ├── hero/               Headline, availability badge, particle field
+    │   ├── hero/               Headline, availability badge, particle field, opening
     │   ├── band/               Stat band — figures, labels, drifting grid
     │   ├── projects/
     │   ├── timeline/

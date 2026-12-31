@@ -51,6 +51,7 @@ per-component:
 | Language switcher | Client | Writes the cookie, navigates to the other prefix |
 | Projects, timeline, stat band, footer links, project detail | **Client** | Fetch from `/api/v1`; own their loading, error and empty states |
 | Hero canvas field | **Client** | `requestAnimationFrame`, pointer tracking |
+| Hero opening | **Client** | `requestAnimationFrame` moves the head, the logos and the words. The words themselves come from the server |
 | Skills orbit | **Client** | `requestAnimationFrame` moves the logos; each is a real `<button>`, so it needs no hit testing and works by keyboard |
 | Skill and project modals | **Client** | Open/close state |
 | Scroll progress, timeline spine fill, stat band parallax | **Client** | Scroll listeners |
@@ -59,6 +60,22 @@ The rule that follows: **a section fetches through `src/lib/api/`, never with a
 `fetch` of its own.** That module owns the URLs, the response types and the
 error handling. A Client Component receives `string`, never a `LocalizedText` or
 raw `jsonb` (NFR-13).
+
+### The hero's 3D head
+
+`three` draws one thing, the author's head, so it stays out of the page's
+initial JavaScript: `lib/opening/head-scene.ts` is the only module that imports
+it, and it is loaded with `import()` after the page is shown. The rest of the
+opening is CSS transforms, whose values are pure functions of time in
+`lib/opening/timeline.ts`.
+
+The model is `public/models/head.glb.gz`. It is stored compressed and unpacked in
+the browser, which makes it 1.5 MB instead of 3.4 MB on any host. A browser that
+cannot unpack it or has no WebGL shows the hero without the head.
+
+An inline script marks the hero before the first paint. Without it, the headline
+would show, vanish and fly in. If nothing takes the opening over within five
+seconds, the stylesheet shows the headline.
 
 ## Localization and routing
 

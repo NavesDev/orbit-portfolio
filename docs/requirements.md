@@ -34,6 +34,9 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | FR-02 | MUST display an availability badge whose text reflects a boolean, not free text. |
 | FR-03 | SHOULD render an interactive particle field that reacts to pointer position and settles back to rest. |
 | FR-04 | The field MUST stop animating when the component unmounts. |
+| FR-47 | SHOULD open with a cartoon 3D head of the author spinning in the middle, the logos of the most used skills circling it, and the words of the headline flying into place. The head winks once. The opening MUST play at most once per browser session, and scrolling, pressing or typing MUST finish it. |
+| FR-48 | The headline MUST be in the HTML and MUST NOT wait more than 2.5 seconds for the head once the script runs. It MUST show without the script, the skills, WebGL or the head. While the head loads, an animation MUST hold its place. |
+| FR-49 | After the opening the logos SHOULD keep turning slowly around the head. The motion MUST be possible to pause, MUST stop off screen, and MUST NOT happen under `prefers-reduced-motion`. |
 
 ### Projects section
 
@@ -174,7 +177,7 @@ Every requirement is delivered by a phase in [roadmap.md](roadmap.md):
 | --- | --- |
 | Schema, seed, repositories behind FR-05…FR-28; FR-34, FR-35, NFR-10, NFR-11 | 1 |
 | Use cases behind FR-05…FR-28; FR-31, FR-34, NFR-08, NFR-09 | 2 |
-| FR-01…FR-24, FR-29…FR-33, FR-36, NFR-01…NFR-06, NFR-12…NFR-14 | 3 |
+| FR-01…FR-24, FR-29…FR-33, FR-36, FR-47…FR-49, NFR-01…NFR-06, NFR-12…NFR-14 | 3 |
 | FR-25…FR-28 | 4 |
 | NFR-01 verified in production | 5 |
 | WN-01 | 6 |

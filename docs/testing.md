@@ -157,6 +157,7 @@ Recorded so the gaps are deliberate:
 
 | Not tested | Why |
 | --- | --- |
+| The 3D head | It needs WebGL, which jsdom lacks. Its poses are pure functions and are tested; the scene is replaced in component tests and checked by hand. |
 | Canvas pixel output | Asserting on rendered pixels is brittle and tests the browser, not the code. The hit-testing math is unit-testable and is what actually breaks. |
 | Scroll-driven animations | Position over time in jsdom proves nothing about a real viewport. Verified by hand against the prototype. |
 | Visual regression | No budget for a screenshot baseline on a site whose design is still moving. Revisit after Phase 5. |

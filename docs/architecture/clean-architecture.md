@@ -86,6 +86,7 @@ src/
 | Skill usage union across two tables | Application (read model) | A projection across aggregates, driven by what the UI shows. |
 | `uuid`, `varchar(160)`, native enums | Infrastructure | Types the domain never names. |
 | Orbit ring, logo size and emphasis | Presentation | Visual decisions that follow from how many published items use the skill (FR-20). |
+| Where the head, the logos and the words are at each moment of the opening | Presentation (`apps/web/src/lib/opening`) | Pure functions of time, tested without a browser. |
 | Hero copy, availability boolean | Presentation | Static content, not data. |
 | "years coding", "cups of coffee" | Presentation | Counted from the calendar against a constant in `content/site.ts`. Facts with no system to read them from. |
 | What an unreachable stats provider means | Application (`GetDeveloperStats`) | A policy about what the page owes the visitor, not error handling: no source, no configuration and a nonsensical answer are one fact — this cannot be vouched for — and the use case returns nothing rather than something plausible. How an absent figure looks is presentation's business. |
