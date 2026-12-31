@@ -24,6 +24,8 @@ function project(overrides: Partial<ProjectProperties> = {}): Project {
     progress: ProgressPercent.create(100),
     period: DateRange.create({ startedOn: '2026-08-08', endedOn: null }),
     visualSvg: null,
+    imageUrl: null,
+    hoverImageUrl: null,
     isFeatured: true,
     isPublished: true,
     sortOrder: 0,

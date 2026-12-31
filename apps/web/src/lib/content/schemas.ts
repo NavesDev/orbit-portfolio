@@ -48,6 +48,14 @@ const project = z.strictObject({
   startedOn: date.nullable(),
   endedOn: date.nullable().describe('YYYY-MM-DD. null while ongoing.'),
   visualSvg: z.string().nullable().describe('Decorative inline SVG, without scripts.'),
+  imageUrl: z
+    .string()
+    .nullable()
+    .describe('Screenshot, best at 4:3. An https URL, or a path on this site such as /projects/navi.webp.'),
+  hoverImageUrl: z
+    .string()
+    .nullable()
+    .describe('Second screenshot, shown when the pointer is over the first. Same rules as imageUrl.'),
   isFeatured: isFeatured.describe('Whether the home page shows it.'),
   isPublished,
   sortOrder,

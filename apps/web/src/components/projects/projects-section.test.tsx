@@ -16,6 +16,8 @@ const RESULT: ListFeaturedProjectsOutput = {
       tags: ['Next.js'],
       progressPercent: 50,
       visualSvg: null,
+      imageUrl: null,
+      hoverImageUrl: null,
       repoUrl: null,
     },
     {
@@ -26,6 +28,8 @@ const RESULT: ListFeaturedProjectsOutput = {
       tags: [],
       progressPercent: null,
       visualSvg: null,
+      imageUrl: null,
+      hoverImageUrl: null,
       repoUrl: null,
     },
   ],

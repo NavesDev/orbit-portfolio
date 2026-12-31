@@ -59,6 +59,8 @@ describe('writing content', () => {
       startedOn: '2026-01-02',
       endedOn: '2026-02-03',
       visualSvg: ICON,
+      imageUrl: '/projects/navi.webp',
+      hoverImageUrl: '/projects/navi-hover.webp',
       isFeatured: true,
       sortOrder: 3,
       skills: [{ skillId: await skill('SQL'), usageNote: { 'en-US': 'By hand.' } }],

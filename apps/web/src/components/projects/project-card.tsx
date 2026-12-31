@@ -5,8 +5,8 @@ import type { SiteContent } from '../../content/types';
 import { GithubIcon } from '../ui/github-icon';
 import * as PROJECT_VISUAL_CONSTANTS from './constants/project-visual';
 import { ProgressBar } from './progress-bar';
+import { ProjectVisual } from './project-visual';
 import styles from './project-card.module.css';
-import './project-visual.module.css';
 
 /**
  * One project card (FR-05–FR-09).
@@ -50,13 +50,12 @@ export function ProjectCard({
 
   return (
     <article className={styles.card}>
-      {card.visualSvg === null ? null : (
-        <div
-          className={styles.visual}
-          aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html: card.visualSvg }}
-        />
-      )}
+      <ProjectVisual
+        project={card}
+        content={content}
+        className={styles.visual}
+        hoverImageUrl={card.hoverImageUrl}
+      />
 
       <div className={styles.meta}>
         <p className={styles.eyebrow}>{eyebrow}</p>

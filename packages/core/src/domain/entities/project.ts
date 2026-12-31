@@ -1,6 +1,7 @@
 import { PROJECT_VIOLATIONS, InvalidProjectError } from '../errors/invalid-project-error.ts';
 import type { DateRange } from '../value-objects/date-range.ts';
 import type { IconSvg } from '../value-objects/icon-svg.ts';
+import type { ImageUrl } from '../value-objects/image-url.ts';
 import type { LocalizedTagList } from '../value-objects/localized-tag-list.ts';
 import type { LocalizedText } from '../value-objects/localized-text.ts';
 import type { ProgressPercent } from '../value-objects/progress-percent.ts';
@@ -20,6 +21,10 @@ export interface ProjectProperties extends EntityProperties {
   readonly period: DateRange;
   /** U-5 — the decorative visual, sanitized the same way `SocialLink.iconSvg` is. */
   readonly visualSvg: IconSvg | null;
+  /** A screenshot. Shown instead of `visualSvg` when present. */
+  readonly imageUrl: ImageUrl | null;
+  /** A second screenshot, which the card reveals under the pointer. Unused without `imageUrl`. */
+  readonly hoverImageUrl: ImageUrl | null;
   readonly isFeatured: boolean;
   readonly isPublished: boolean;
   readonly sortOrder: number;
@@ -91,6 +96,14 @@ export class Project extends Entity<ProjectProperties> {
 
   get visualSvg(): IconSvg | null {
     return this.properties.visualSvg;
+  }
+
+  get imageUrl(): ImageUrl | null {
+    return this.properties.imageUrl;
+  }
+
+  get hoverImageUrl(): ImageUrl | null {
+    return this.properties.hoverImageUrl;
   }
 
   get isFeatured(): boolean {

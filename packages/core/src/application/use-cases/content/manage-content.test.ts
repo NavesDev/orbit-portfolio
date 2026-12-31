@@ -91,6 +91,8 @@ describe('ManageProjects', () => {
     ['progressPercent', { progressPercent: 101 }],
     ['startedOn', { startedOn: '2026-02-31' }],
     ['startedOn', { startedOn: '2026-02-01', endedOn: '2026-01-01' }],
+    ['hoverImageUrl', { hoverImageUrl: 'http://example.com/x.png' }],
+    ['imageUrl', { imageUrl: '//evil.example/x.png' }],
     ['visualSvg', { visualSvg: '<svg onload="alert(1)"></svg>' }],
     ['sortOrder', { sortOrder: 1.5 }],
     [

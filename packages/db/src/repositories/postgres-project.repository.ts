@@ -13,7 +13,7 @@ import { SkillLinkedRepository } from './skill-linked.repository.ts';
 
 const PROJECT_COLUMNS =
   'id, slug, title, category, description, tags, repo_url, live_url, progress_percent, ' +
-  "started_on::text AS started_on, ended_on::text AS ended_on, visual_svg, is_featured, " +
+  "started_on::text AS started_on, ended_on::text AS ended_on, visual_svg, image_url, hover_image_url, is_featured, " +
   'is_published, sort_order';
 
 interface ProjectSkillUsageRow {

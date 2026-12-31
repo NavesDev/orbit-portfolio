@@ -3,8 +3,8 @@ import ReactMarkdown from 'react-markdown';
 
 import type { SiteContent } from '../../content/types';
 import { GithubIcon } from '../ui/github-icon';
+import { ProjectVisual } from './project-visual';
 import styles from './project-detail.module.css';
-import './project-visual.module.css';
 
 /**
  * A project's own page (roadmap 4.2), reached from its card's "ver detalhes".
@@ -29,12 +29,17 @@ export function ProjectDetail({
 }) {
   return (
     <>
-      {detail.visualSvg === null ? null : (
-        <div
-          className={styles.visual}
-          aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html: detail.visualSvg }}
-        />
+      <ProjectVisual project={detail} content={content} className={styles.visual} />
+
+      {detail.imageUrl === null || detail.hoverImageUrl === null ? null : (
+        <div className={styles.visual}>
+          <img
+            src={detail.hoverImageUrl}
+            alt={`${content.screenshotLabel} 2: ${detail.title}`}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       )}
 
       {detail.category === null ? null : <p className={styles.kicker}>{detail.category}</p>}

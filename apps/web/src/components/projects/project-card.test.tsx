@@ -13,6 +13,8 @@ const CARD: ProjectCardView = {
   tags: ['Next.js'],
   progressPercent: 100,
   visualSvg: null,
+  imageUrl: null,
+  hoverImageUrl: null,
   repoUrl: 'https://github.com/NavesDev/orbit-portfolio',
 };
 

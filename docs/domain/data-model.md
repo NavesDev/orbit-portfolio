@@ -247,6 +247,8 @@ the front end, keyed off `category`.
 | `live_url` | `varchar(2048)` | yes | |
 | `progress_percent` | `smallint` | yes | 0–100. Card progress bar. |
 | `visual_svg` | `text` | yes | Sanitized inline SVG, the card and modal's decorative visual (U-5). Same `IconSvg` value object as `social_links.icon_svg`; its whitelist additionally accepts a `class` attribute naming one of four predefined animations. |
+| `image_url` | `varchar(2048)` | yes | Screenshot, shown instead of `visual_svg`. An image path on this site or an `https` URL (`ImageUrl`). Best at 4:3. |
+| `hover_image_url` | `varchar(2048)` | yes | Second screenshot. The card reveals it under the pointer; the project page shows both. Unused without `image_url`. |
 | `started_on` | `date` | yes | |
 | `ended_on` | `date` | yes | Null = in progress |
 | `is_featured` | `boolean` | no | Shown on the home page |
@@ -284,6 +286,13 @@ skills orbit's ring colours, which are a fixed function of `skill_category`.
 Reusing `IconSvg` rather than introducing a second sanitizer keeps the one
 security boundary (NFR-07) responsible for every piece of markup this database
 ever renders as-is.
+
+**Why `image_url` is an address and not a file.** The site has no file storage.
+Images that ship with the site live in `apps/web/public/projects/` and are
+stored as a path, so they work on every host. An `https` URL lets the author
+change an image without a deployment. SVG files are refused: markup enters only
+through `IconSvg`. The alternative text comes from the title, so it is not
+stored.
 
 **The eyebrow's ordinal is not part of `category` (U-6).** `01 — agendamento`
 is rendered from a project's position in the already-sorted list, computed by

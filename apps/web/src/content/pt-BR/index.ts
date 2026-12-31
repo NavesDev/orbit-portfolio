@@ -37,6 +37,7 @@ export const ptBR: SiteContent = {
     tagsHeading: 'Tags',
     skillsHeading: 'Habilidades aplicadas',
     backCta: 'Voltar para o início',
+    screenshotLabel: 'Captura de tela',
   },
   timeline: {
     kicker: 'Trajetória',

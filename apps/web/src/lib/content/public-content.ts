@@ -67,7 +67,7 @@ function cached<Arguments extends unknown[], Output>(
 ): (...args: Arguments) => Promise<Output> {
   const tag = CACHE_CONSTANTS.TAGS[resource];
 
-  return unstable_cache(read, [tag, name], {
+  return unstable_cache(read, [tag, name, CACHE_CONSTANTS.SHAPE_VERSION], {
     tags: [tag],
     revalidate: CACHE_CONSTANTS.MAX_AGE_SECONDS,
   });

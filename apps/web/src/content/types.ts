@@ -83,6 +83,8 @@ export interface SiteContent {
     readonly tagsHeading: string;
     readonly skillsHeading: string;
     readonly backCta: string;
+    /** Opens a screenshot's alternative text, before the project's title. */
+    readonly screenshotLabel: string;
   };
   /**
    * The timeline section (FR-11–FR-15, roadmap 3.6).

@@ -36,6 +36,7 @@ export const enUS: SiteContent = {
     tagsHeading: 'Tags',
     skillsHeading: 'Applied skills',
     backCta: 'Back to home',
+    screenshotLabel: 'Screenshot',
   },
   timeline: {
     kicker: 'Trajectory',
