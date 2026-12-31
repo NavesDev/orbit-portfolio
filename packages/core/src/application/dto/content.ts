@@ -27,6 +27,7 @@ export interface ProjectContent {
   readonly startedOn: string | null;
   readonly endedOn: string | null;
   readonly visualSvg: string | null;
+  readonly imageUrls: readonly string[];
   readonly isFeatured: boolean;
   readonly isPublished: boolean;
   readonly sortOrder: number;

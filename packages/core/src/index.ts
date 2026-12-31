@@ -48,6 +48,7 @@ export {
   type SocialLinkViolation,
 } from './domain/errors/invalid-social-link-error.ts';
 export { IconSvg } from './domain/value-objects/icon-svg.ts';
+export { ImageUrl } from './domain/value-objects/image-url.ts';
 export { LocalizedText } from './domain/value-objects/localized-text.ts';
 export { Entity, type EntityProperties } from './domain/entities/entity.ts';
 export { SocialLink, type SocialLinkProperties } from './domain/entities/social-link.ts';

@@ -24,6 +24,7 @@ function project(overrides: Partial<ProjectProperties> = {}): Project {
     progress: ProgressPercent.create(100),
     period: DateRange.create({ startedOn: '2026-08-08', endedOn: null }),
     visualSvg: null,
+    imageUrls: [],
     isFeatured: true,
     isPublished: true,
     sortOrder: 0,
@@ -68,6 +69,16 @@ describe('GetProjectBySlug', () => {
     const { detail } = await useCase([project()]).execute('no-such-project', 'en-US');
 
     expect(detail).toBeNull();
+  });
+
+  it('never sends the store a slug no project could have', async () => {
+    const repository = new FakeProjectRepository([project()]);
+    /* PostgreSQL raises an error for this character instead of finding nothing. */
+    repository.findPublishedBySlug = () => Promise.reject(new Error('invalid byte sequence'));
+
+    expect(await new GetProjectBySlug(repository).execute('\u0000', 'en-US')).toEqual({
+      detail: null,
+    });
   });
 
   it('resolves a field with no pt-BR translation to its en-US text (FR-34)', async () => {

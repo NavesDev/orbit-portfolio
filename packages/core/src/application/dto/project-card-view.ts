@@ -23,6 +23,8 @@ export interface ProjectCardView {
   readonly progressPercent: number | null;
   /** Sanitized SVG markup, or `null` when the project has none (U-5). */
   readonly visualSvg: string | null;
+  /** Screenshots, shown instead of `visualSvg`. The first is the cover, the second its hover. */
+  readonly imageUrls: readonly string[];
   /**
    * The card's repository control links here, and is omitted when this is
    * `null` (FR-09). A card field rather than a detail one: FR-09 puts the

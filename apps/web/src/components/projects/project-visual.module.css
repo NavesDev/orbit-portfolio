@@ -72,7 +72,35 @@
   transform-origin: center;
 }
 
+/*
+ * The second screenshot, over the cover. The doubled class outranks the
+ * `.visual img` rule of the card that holds it.
+ */
+.hover.hover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+@media (hover: hover) {
+  :hover > .hover.hover,
+  article:has(:focus-visible) .hover.hover {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  article[data-centered] .hover.hover {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hover.hover {
+    transition: none;
+  }
+
   :global(.orbit-pulse),
   :global(.orbit-draw),
   :global(.orbit-drift),

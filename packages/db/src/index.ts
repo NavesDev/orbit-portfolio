@@ -15,3 +15,4 @@ export { PostgresProjectRepository } from './repositories/postgres-project.repos
 export { PostgresSkillRepository } from './repositories/postgres-skill.repository.ts';
 export { PostgresTimelineRepository } from './repositories/postgres-timeline.repository.ts';
 export { getPool, closePool } from './client.ts';
+export { exclusively } from './exclusively.ts';

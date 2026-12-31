@@ -79,6 +79,7 @@ src/
 | Who the author is, tokens, scopes | Presentation (`apps/web/src/lib/auth`) | No use case behaves differently per caller. An entry point either may run it or may not. |
 | Which field a rejected value belongs to | Application | A value object knows its rule was broken, not that it was being used as a title. |
 | Expiring cached reads after a write | Presentation (`apps/web/src/lib/content`) | The cache is the framework's. It wraps the use case, so HTTP and MCP share it. |
+| One edit or deletion of an item at a time | Infrastructure (`packages/db`, `exclusively`), applied in `apps/web/src/lib/content` | An edit stores the whole item it read. Overlapping ones would undo each other, or bring back a deleted item. |
 | Negotiating `Accept-Language` | Presentation (proxy) | An HTTP concern. The domain never sees a header. |
 | "Only published items are public" | Application | A use-case policy. The domain allows unpublished entities to exist. |
 | Default ordering | Application specifies, Infrastructure executes | The contract is a use-case concern; the `ORDER BY` is a detail. |

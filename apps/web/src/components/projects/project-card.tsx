@@ -1,20 +1,21 @@
+'use client';
+
 import type { ProjectCardView, Locale } from '@portfolio/core';
 import Link from 'next/link';
 
 import type { SiteContent } from '../../content/types';
+import { useIsCentered } from '../../hooks/use-is-centered';
 import { GithubIcon } from '../ui/github-icon';
 import * as PROJECT_VISUAL_CONSTANTS from './constants/project-visual';
 import { ProgressBar } from './progress-bar';
+import { ProjectVisual } from './project-visual';
 import styles from './project-card.module.css';
-import './project-visual.module.css';
 
 /**
  * One project card (FR-05–FR-09).
  *
- * A Server Component: with the detail modal gone (roadmap 4.2 — "ver
- * detalhes" now navigates to `/[locale]/projetos/[slug]` instead of opening
- * one), the card itself holds no client state. Only `ProgressBar`, its one
- * interactive piece, declares `'use client'`.
+ * `data-centered` marks the card at the center of the screen. Where nothing
+ * can hover, that is what reveals its second screenshot.
  *
  * The eyebrow's ordinal is `ordinal`, a prop, not a field on `card` (U-6): it
  * is the project's position among the others on this render, computed by
@@ -41,6 +42,7 @@ export function ProjectCard({
   readonly content: SiteContent['projects'];
   readonly locale: Locale;
 }) {
+  const [ref, isCentered] = useIsCentered<HTMLElement>();
   const eyebrow = `${ordinal
     .toString()
     .padStart(
@@ -49,14 +51,8 @@ export function ProjectCard({
     )} — ${card.category ?? ''}`;
 
   return (
-    <article className={styles.card}>
-      {card.visualSvg === null ? null : (
-        <div
-          className={styles.visual}
-          aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html: card.visualSvg }}
-        />
-      )}
+    <article ref={ref} className={styles.card} data-centered={isCentered || undefined}>
+      <ProjectVisual project={card} content={content} className={styles.visual} />
 
       <div className={styles.meta}>
         <p className={styles.eyebrow}>{eyebrow}</p>

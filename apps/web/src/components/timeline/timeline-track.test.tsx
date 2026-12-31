@@ -61,6 +61,34 @@ describe('TimelineTrack', () => {
     expect(headings()).toEqual(['a', 'b', 'c']);
   });
 
+  it('hands the focus to the first new entry when the control goes away', async () => {
+    let answer = (_page: GetTimelineOutput) => {};
+    const loadMore = vi.fn(
+      () => new Promise<GetTimelineOutput>((resolve) => { answer = resolve; }),
+    );
+    render(
+      <TimelineTrack
+        initial={page(['a', 'b'], 4)}
+        content={content}
+        locale="pt-BR"
+        loadMore={loadMore}
+      />,
+    );
+    const more = screen.getByRole('button', { name: 'Ver mais da trajetória' });
+
+    await userEvent.click(more);
+    await userEvent.click(more);
+
+    /* `disabled` would drop the focus here, and a second press must not ask again. */
+    expect(more).toBeEnabled();
+    expect(more).toHaveFocus();
+    expect(loadMore).toHaveBeenCalledTimes(1);
+
+    answer(page(['c', 'd'], 4));
+
+    expect(await screen.findByRole('button', { name: 'Ver detalhes: c' })).toHaveFocus();
+  });
+
   it('drops the control once every entry is on the page', async () => {
     const loadMore = vi.fn().mockResolvedValue(page(['c'], 3));
     render(

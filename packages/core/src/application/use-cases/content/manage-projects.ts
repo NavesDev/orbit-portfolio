@@ -8,6 +8,7 @@ import {
 import { Project } from '../../../domain/entities/project.ts';
 import { DateRange } from '../../../domain/value-objects/date-range.ts';
 import { IconSvg } from '../../../domain/value-objects/icon-svg.ts';
+import { ImageUrl } from '../../../domain/value-objects/image-url.ts';
 import { LocalizedTagList } from '../../../domain/value-objects/localized-tag-list.ts';
 import { LocalizedText } from '../../../domain/value-objects/localized-text.ts';
 import { ProgressPercent } from '../../../domain/value-objects/progress-percent.ts';
@@ -41,6 +42,7 @@ export class ManageProjects extends ManageContent<Project, ProjectContent> {
       startedOn: null,
       endedOn: null,
       visualSvg: null,
+      imageUrls: [],
       isFeatured: false,
       sortOrder: 0,
       skills: [],
@@ -79,6 +81,7 @@ export class ManageProjects extends ManageContent<Project, ProjectContent> {
       progress: field('progressPercent', () => ProgressPercent.create(content.progressPercent)),
       period: field('startedOn', () => DateRange.create(content)),
       visualSvg: optional('visualSvg', content.visualSvg, (value) => IconSvg.create(value)),
+      imageUrls: field('imageUrls', () => ImageUrl.createList(content.imageUrls)),
       isFeatured,
       isPublished,
       sortOrder,
@@ -104,6 +107,7 @@ export class ManageProjects extends ManageContent<Project, ProjectContent> {
       startedOn: project.period.startedOn,
       endedOn: project.period.endedOn,
       visualSvg: project.visualSvg?.toString() ?? null,
+      imageUrls: project.imageUrls.map(String),
       isFeatured: project.isFeatured,
       isPublished: project.isPublished,
       sortOrder: project.sortOrder,

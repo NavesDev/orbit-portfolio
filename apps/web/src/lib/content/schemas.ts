@@ -48,6 +48,11 @@ const project = z.strictObject({
   startedOn: date.nullable(),
   endedOn: date.nullable().describe('YYYY-MM-DD. null while ongoing.'),
   visualSvg: z.string().nullable().describe('Decorative inline SVG, without scripts.'),
+  imageUrls: z
+    .array(z.string())
+    .describe(
+      'Up to 8 screenshots, best at 4:3. Each is an https URL, or a path on this site such as /projects/navi.webp. The first is the cover and the second replaces it on hover, or when centered on a phone. The project page shows all. The list replaces the stored one.',
+    ),
   isFeatured: isFeatured.describe('Whether the home page shows it.'),
   isPublished,
   sortOrder,

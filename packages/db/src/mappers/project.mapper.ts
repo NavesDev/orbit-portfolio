@@ -3,6 +3,7 @@ import {
   DESCRIPTION_MAX_LENGTH,
   DateRange,
   IconSvg,
+  ImageUrl,
   LocalizedTagList,
   LocalizedText,
   ProgressPercent,
@@ -39,6 +40,7 @@ export interface ProjectRow {
   readonly started_on: string | null;
   readonly ended_on: string | null;
   readonly visual_svg: string | null;
+  readonly image_urls: readonly string[];
   readonly is_featured: boolean;
   readonly is_published: boolean;
   readonly sort_order: number;
@@ -69,6 +71,7 @@ export const projectMapper = {
       progress: ProgressPercent.create(row.progress_percent),
       period: DateRange.create({ startedOn: row.started_on, endedOn: row.ended_on }),
       visualSvg: row.visual_svg === null ? null : IconSvg.create(row.visual_svg),
+      imageUrls: ImageUrl.createList(row.image_urls),
       isFeatured: row.is_featured,
       isPublished: row.is_published,
       sortOrder: row.sort_order,
@@ -88,6 +91,7 @@ export const projectMapper = {
       started_on: project.period.startedOn,
       ended_on: project.period.endedOn,
       visual_svg: project.visualSvg?.toString() ?? null,
+      image_urls: project.imageUrls.map(String),
       is_featured: project.isFeatured,
       is_published: project.isPublished,
       sort_order: project.sortOrder,

@@ -26,7 +26,7 @@
  * that still showed once the SVG covered the background.
  */
 .visual {
-  aspect-ratio: 21 / 9;
+  aspect-ratio: 4 / 3;
   border-radius: 14px;
   overflow: hidden;
   background: var(--bg);

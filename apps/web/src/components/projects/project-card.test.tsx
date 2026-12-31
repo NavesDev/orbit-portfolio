@@ -1,6 +1,6 @@
 import type { ProjectCardView } from '@portfolio/core';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getContent } from '../../content/index';
 import { ProjectCard } from './project-card';
@@ -13,6 +13,7 @@ const CARD: ProjectCardView = {
   tags: ['Next.js'],
   progressPercent: 100,
   visualSvg: null,
+  imageUrls: [],
   repoUrl: 'https://github.com/NavesDev/orbit-portfolio',
 };
 
@@ -23,6 +24,8 @@ function renderCard(ordinal = 1, card = CARD) {
 }
 
 describe('ProjectCard', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it('renders the eyebrow as a zero-padded ordinal plus the category (U-6)', () => {
     renderCard(1);
 
@@ -83,5 +86,32 @@ describe('ProjectCard', () => {
     expect(
       screen.queryByText('A bilingual portfolio built on persisted content.'),
     ).not.toBeInTheDocument();
+  });
+
+  it('is marked only while it is at the center of the screen', () => {
+    const observers: IntersectionObserverCallback[] = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          if (options?.rootMargin !== undefined) observers.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    renderCard();
+    const cross = (isIntersecting: boolean) =>
+      act(() => {
+        for (const notify of observers) {
+          notify([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+        }
+      });
+
+    expect(screen.getByRole('article')).not.toHaveAttribute('data-centered');
+    cross(true);
+    expect(screen.getByRole('article')).toHaveAttribute('data-centered');
+    cross(false);
+    expect(screen.getByRole('article')).not.toHaveAttribute('data-centered');
   });
 });

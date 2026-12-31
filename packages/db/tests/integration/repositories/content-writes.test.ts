@@ -9,6 +9,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { exclusively } from '../../../src/exclusively.ts';
 import { PostgresProjectRepository } from '../../../src/repositories/postgres-project.repository.ts';
 import { PostgresSkillRepository } from '../../../src/repositories/postgres-skill.repository.ts';
 import { PostgresSocialLinkRepository } from '../../../src/repositories/postgres-social-link.repository.ts';
@@ -59,6 +60,7 @@ describe('writing content', () => {
       startedOn: '2026-01-02',
       endedOn: '2026-02-03',
       visualSvg: ICON,
+      imageUrls: ['/projects/navi.webp', '/projects/navi-2.webp'],
       isFeatured: true,
       sortOrder: 3,
       skills: [{ skillId: await skill('SQL'), usageNote: { 'en-US': 'By hand.' } }],
@@ -123,6 +125,65 @@ describe('writing content', () => {
     await expect(projects().create(PROJECT)).rejects.toMatchObject({ field: 'slug' });
     await expect(skill('SQL')).rejects.toMatchObject({ field: 'name' });
     await expect(skill('SQL')).rejects.toThrow(ContentConflictError);
+  });
+
+  it('keeps every one of the edits made at the same time', async () => {
+    const { id } = await projects().create(PROJECT);
+    const edit = (patch: object) =>
+      exclusively(pool(), id, (db) =>
+        new ManageProjects(new PostgresProjectRepository(db), ids).update(id, patch),
+      );
+
+    const changes = [
+      { isPublished: true },
+      { isFeatured: true },
+      { progressPercent: 50 },
+      { sortOrder: 3 },
+      { startedOn: '2026-01-02' },
+      { liveUrl: 'https://example.com' },
+    ];
+
+    await Promise.all(changes.map(edit));
+
+    expect(await projects().get(id)).toMatchObject(Object.assign({}, ...changes));
+  });
+
+  it('does not bring back an item deleted while it is edited', async () => {
+    const { id } = await projects().create(PROJECT);
+    const manage = <Output>(work: (manager: ManageProjects) => Promise<Output>) =>
+      exclusively(pool(), id, (db) =>
+        work(new ManageProjects(new PostgresProjectRepository(db), ids)),
+      );
+
+    await Promise.allSettled([
+      manage((manager) => manager.delete(id, 'orbit')),
+      manage((manager) => manager.update(id, { progressPercent: 50 })),
+    ]);
+
+    expect(await projects().list()).toEqual([]);
+  });
+
+  it('undoes everything and frees the item when the work fails', async () => {
+    const { id } = await projects().create(PROJECT);
+    const failed = exclusively(pool(), id, async (db) => {
+      await db.query('DELETE FROM projects');
+      throw new Error('stopped');
+    });
+
+    await expect(failed).rejects.toThrow('stopped');
+    expect(await exclusively(pool(), id, () => projects().get(id))).toMatchObject({ id });
+  });
+
+  it('fails only the call when its connection drops', async () => {
+    /* An `error` event nobody listens to would end the process, and this run. */
+    const dropped = exclusively(pool(), 'any', async (db) => {
+      const { rows } = await db.query<{ pid: number }>('SELECT pg_backend_pid() AS pid');
+      await pool().query('SELECT pg_terminate_backend($1)', [rows[0]?.pid]);
+      await db.query('SELECT 1');
+    });
+
+    await expect(dropped).rejects.toThrow();
+    expect(await exclusively(pool(), 'any', () => Promise.resolve('free'))).toBe('free');
   });
 
   it('refuses to delete a skill in use, and allows it once nothing uses it', async () => {

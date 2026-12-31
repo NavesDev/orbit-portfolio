@@ -13,6 +13,7 @@ const DETAIL: ProjectDetailView = {
   tags: ['Next.js', 'PostgreSQL'],
   progressPercent: 100,
   visualSvg: null,
+  imageUrls: [],
   description: '**Bold** text and:\n\n- A first point\n- A second point',
   repoUrl: 'https://github.com/NavesDev/orbit-portfolio',
   liveUrl: null,
