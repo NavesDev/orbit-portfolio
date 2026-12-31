@@ -282,6 +282,16 @@
   }
 }
 
+@media (max-width: 350px) {
+  .sky {
+    --inner: 30px;
+  }
+
+  .center {
+    font-size: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skill,
   .logo,

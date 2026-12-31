@@ -131,3 +131,7 @@ Environment variables are documented in [`.env.example`](.env.example).
 ## 📄 License
 
 [MIT](LICENSE) © Davi Naves
+
+The skill logos come from [Devicon](https://github.com/devicons/devicon) (MIT)
+and [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0). Each logo is a
+trademark of its owner.
