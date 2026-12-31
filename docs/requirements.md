@@ -65,6 +65,8 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | FR-18 | Usage MUST span both projects and timeline entries. |
 | FR-19 | MUST be operable by pointer and by touch. |
 | FR-20 | SHOULD render as orbits. The more published projects and timeline entries use a skill, the closer to the center it is; skills with the same count share a ring. A phone MAY merge neighbouring counts into fewer rings, so the logos stay large. A skill SHOULD stand out more the closer it is. Its logo MUST be shown when it has one, and its name otherwise. The motion MUST be possible to pause. |
+| FR-45 | MUST offer the same skills as a list with their names, grouped by category, next to the orbit. A visitor MUST be able to search by name in both; case, accents and punctuation do not matter. |
+| FR-46 | A skill SHOULD show the skills that go with it, such as JUnit for Java. The author chooses them, and a relation holds in both directions. |
 
 ### Stat band and footer
 
