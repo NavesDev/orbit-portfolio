@@ -151,7 +151,7 @@ chosen so that something is visible early and the hardest piece is not last:
 | 3.4 | Footer, social links | Smallest end-to-end slice: database → page |
 | 3.5 | Projects section + cards | Data-driven; "ver detalhes" links to 4.2's page, pulled forward (sprint-01.md U-7) |
 | 3.6 | Timeline + spine fill + expand toggle | |
-| 3.7 | Skills orbit + skill modal | ✅ Done. Rings on a canvas, skills as buttons, `ListSkills` |
+| 3.7 | Skills orbit + skill modal | ✅ Done. Skills as buttons with their logo, `ListSkills` |
 | 3.8 | Stat band | Live counts through `DeveloperStatsProvider`; a placeholder, not a stand-in, when there are none |
 | 3.9 | Scroll behaviours consolidated into one hook | Replaces the prototype's four listeners |
 

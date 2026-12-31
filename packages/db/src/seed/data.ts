@@ -20,6 +20,7 @@ export type LocalizedList = Record<Locale, string[]>;
 export interface SeedSkill {
   name: string;
   category: 'frontend' | 'backend' | 'tooling' | 'data';
+  imageUrl?: string;
   sortOrder: number;
 }
 
@@ -120,7 +121,7 @@ export const seedContent: SeedContent = {
     { name: 'HTML', category: 'frontend', sortOrder: 0 },
     { name: 'CSS', category: 'frontend', sortOrder: 1 },
     { name: 'JavaScript', category: 'frontend', sortOrder: 2 },
-    { name: 'TypeScript', category: 'frontend', sortOrder: 3 },
+    { name: 'TypeScript', category: 'frontend', imageUrl: '/skills/typescript.png', sortOrder: 3 },
     { name: 'React', category: 'frontend', sortOrder: 4 },
     { name: 'Next.js', category: 'frontend', sortOrder: 5 },
     { name: 'FreeMarker', category: 'frontend', sortOrder: 6 },
@@ -130,21 +131,21 @@ export const seedContent: SeedContent = {
     { name: 'Hibernate', category: 'backend', sortOrder: 2 },
     { name: 'Ruby on Rails', category: 'backend', sortOrder: 3 },
     { name: 'Python', category: 'backend', sortOrder: 4 },
-    { name: 'Node.js', category: 'backend', sortOrder: 5 },
+    { name: 'Node.js', category: 'backend', imageUrl: '/skills/node-js.png', sortOrder: 5 },
     // data
-    { name: 'SQL', category: 'data', sortOrder: 0 },
+    { name: 'SQL', category: 'data', imageUrl: '/skills/sql.png', sortOrder: 0 },
     { name: 'PostgreSQL', category: 'data', sortOrder: 1 },
     { name: 'Groovy', category: 'data', sortOrder: 2 },
     // tooling
-    { name: 'Git', category: 'tooling', sortOrder: 0 },
-    { name: 'GitLab', category: 'tooling', sortOrder: 1 },
-    { name: 'CI/CD', category: 'tooling', sortOrder: 2 },
+    { name: 'Git', category: 'tooling', imageUrl: '/skills/git.png', sortOrder: 0 },
+    { name: 'GitLab', category: 'tooling', imageUrl: '/skills/gitlab.png', sortOrder: 1 },
+    { name: 'CI/CD', category: 'tooling', imageUrl: '/skills/ci-cd.png', sortOrder: 2 },
     { name: 'JUnit', category: 'tooling', sortOrder: 3 },
-    { name: 'TDD', category: 'tooling', sortOrder: 4 },
+    { name: 'TDD', category: 'tooling', imageUrl: '/skills/tdd.png', sortOrder: 4 },
     { name: 'Selenium', category: 'tooling', sortOrder: 5 },
     { name: 'Claude Code', category: 'tooling', sortOrder: 6 },
-    { name: 'Docker', category: 'tooling', sortOrder: 7 },
-    { name: 'Vercel', category: 'tooling', sortOrder: 8 },
+    { name: 'Docker', category: 'tooling', imageUrl: '/skills/docker.png', sortOrder: 7 },
+    { name: 'Vercel', category: 'tooling', imageUrl: '/skills/vercel.png', sortOrder: 8 },
   ],
 
   projects: [

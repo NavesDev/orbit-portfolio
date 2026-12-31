@@ -4,7 +4,7 @@ import { SKILL_NAME_MAX_LENGTH } from '../constants/text-budgets.ts';
 import { InvalidSkillError, SKILL_VIOLATIONS } from '../errors/invalid-skill-error.ts';
 import { Skill, type SkillProperties } from './skill.ts';
 
-const VALID: SkillProperties = { id: 'next', name: 'Next.js', category: 'frontend', sortOrder: 0 };
+const VALID: SkillProperties = { id: 'next', name: 'Next.js', category: 'frontend', imageUrl: null, sortOrder: 0 };
 
 function violationOf(overrides: Partial<SkillProperties>): string {
   try {

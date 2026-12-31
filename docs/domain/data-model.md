@@ -219,7 +219,8 @@ object, not a front-end concern.
 | --- | --- | --- | --- |
 | `id` | `uuid` | no | PK |
 | `name` | `varchar(60)` | no | Unique. Proper noun — not translated. |
-| `category` | `skill_category` | no | Groups the orbit rings |
+| `category` | `skill_category` | no | What a visitor filters by |
+| `image_url` | `text` | yes | The logo: a raster image, as a path on the site or an `https` URL. `NULL` shows the name. |
 | `sort_order` | `integer` | no | Default `0` |
 | `created_at` / `updated_at` | `timestamptz` | no | |
 
@@ -228,8 +229,8 @@ Indexes: `ux_skills__name`, `ix_skills__category`.
 No `is_published`: a skill is only visible through a project or timeline entry
 that references it. An orphan skill renders nowhere on its own.
 
-Colors and ring radii are not stored — they are visual decisions belonging to
-the front end, keyed off `category`.
+The ring and the size of a skill are not stored. Both follow from how many
+published items use it (FR-20).
 
 ---
 

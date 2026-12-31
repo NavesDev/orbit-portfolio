@@ -9,14 +9,15 @@ export class SkillsSeedStrategy implements SeedStrategy {
   async run(client: PoolClient): Promise<void> {
     for (const skill of seedContent.skills) {
       await client.query(
-        `INSERT INTO skills (id, name, category, sort_order)
-              VALUES ($1, $2, $3, $4)
+        `INSERT INTO skills (id, name, category, image_url, sort_order)
+              VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (id) DO UPDATE
                 SET name = EXCLUDED.name,
                     category = EXCLUDED.category,
+                    image_url = EXCLUDED.image_url,
                     sort_order = EXCLUDED.sort_order,
                     updated_at = now()`,
-        [seedId('skill', skill.name), skill.name, skill.category, skill.sortOrder],
+        [seedId('skill', skill.name), skill.name, skill.category, skill.imageUrl ?? null, skill.sortOrder],
       );
     }
   }

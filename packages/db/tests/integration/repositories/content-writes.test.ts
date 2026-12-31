@@ -118,6 +118,18 @@ describe('writing content', () => {
     expect((await projects().get(id)).title).toEqual(PROJECT.title);
   });
 
+  it('stores, changes and clears the logo of a skill', async () => {
+    const { id } = await skills().create({
+      name: 'Docker',
+      category: 'tooling',
+      imageUrl: '/skills/docker.png',
+    });
+
+    expect((await skills().get(id)).imageUrl).toBe('/skills/docker.png');
+    expect((await skills().update(id, { imageUrl: null })).imageUrl).toBeNull();
+    expect((await skills().get(id)).imageUrl).toBeNull();
+  });
+
   it('reports a taken slug and a taken skill name as conflicts', async () => {
     await projects().create(PROJECT);
     await skill('SQL');

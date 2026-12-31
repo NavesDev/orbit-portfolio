@@ -8,7 +8,7 @@ import type { SkillUsage } from '../../read-models/skill-usage.ts';
 import { ListSkills } from './list-skills.ts';
 
 const skill = (name: string, sortOrder: number) =>
-  Skill.create({ id: name, name, category: 'backend', sortOrder });
+  Skill.create({ id: name, name, category: 'backend', imageUrl: null, sortOrder });
 
 const usage = (used: Skill, overrides: Partial<SkillUsage> = {}): SkillUsage => ({
   skill: used,
@@ -57,6 +57,7 @@ describe('ListSkills', () => {
       {
         name: 'Java',
         category: 'backend',
+        imageUrl: null,
         usages: [
           { title: 'Estagiário', projectSlug: null, organization: 'Acme', note: 'REST endpoints.' },
         ],

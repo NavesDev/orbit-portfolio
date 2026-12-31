@@ -1,11 +1,14 @@
 import { SKILL_NAME_MAX_LENGTH } from '../constants/text-budgets.ts';
 import { isSkillCategory, type SkillCategory } from '../enums/skill-category.ts';
 import { InvalidSkillError, SKILL_VIOLATIONS } from '../errors/invalid-skill-error.ts';
+import type { ImageUrl } from '../value-objects/image-url.ts';
 import { Entity, type EntityProperties } from './entity.ts';
 
 export interface SkillProperties extends EntityProperties {
   readonly name: string;
   readonly category: SkillCategory;
+  /** The logo. Without one, the skill is shown by name. */
+  readonly imageUrl: ImageUrl | null;
   readonly sortOrder: number;
 }
 
@@ -57,6 +60,10 @@ export class Skill extends Entity<SkillProperties> {
 
   get category(): SkillCategory {
     return this.properties.category;
+  }
+
+  get imageUrl(): ImageUrl | null {
+    return this.properties.imageUrl;
   }
 
   get sortOrder(): number {

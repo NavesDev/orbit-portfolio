@@ -38,6 +38,7 @@ export class ListSkills {
       skills: skills.map(({ skill, usages }) => ({
         name: skill.name,
         category: skill.category,
+        imageUrl: skill.imageUrl?.toString() ?? null,
         usages,
       })),
     };

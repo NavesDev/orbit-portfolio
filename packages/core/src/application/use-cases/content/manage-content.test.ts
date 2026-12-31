@@ -179,6 +179,7 @@ describe('ManageSkills', () => {
       id,
       name: 'Next.js',
       category: 'frontend',
+      imageUrl: null,
       sortOrder: 0,
     });
   });
@@ -186,6 +187,17 @@ describe('ManageSkills', () => {
   it('names the rejected field', async () => {
     expect(await rejectedField(skills().create({ name: 'X' }))).toBe('category');
     expect(await rejectedField(skills().create({ category: 'data' }))).toBe('name');
+  });
+
+  it('stores a raster logo, and names the field when it is not one', async () => {
+    const docker = { name: 'Docker', category: 'tooling' } as const;
+
+    expect((await skills().create({ ...docker, imageUrl: '/skills/docker.png' })).imageUrl).toBe(
+      '/skills/docker.png',
+    );
+    expect(
+      await rejectedField(skills().create({ ...docker, imageUrl: 'https://cdn.dev/docker.svg' })),
+    ).toBe('imageUrl');
   });
 });
 

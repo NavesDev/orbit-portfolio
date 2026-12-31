@@ -12,6 +12,7 @@ export interface SkillUsageView {
 export interface SkillView {
   readonly name: string;
   readonly category: SkillCategory;
+  readonly imageUrl: string | null;
   /** Never empty. Its length is how much the skill is used (FR-20). */
   readonly usages: readonly SkillUsageView[];
 }
