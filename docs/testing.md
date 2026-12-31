@@ -131,6 +131,13 @@ Behaviour a user can observe, with use cases stubbed.
 Queries go through role and accessible name. A test that finds a button by CSS
 class passes while the button is unreachable by keyboard.
 
+### Route — `apps/web/src/app/api`
+
+A Route Handler is a function from `Request` to `Response` and is tested as one,
+with the composition root stubbed. Each public route has a test that a draft does
+not leave it, and each admin route has one for no token, a missing scope and
+success. MCP tools are tested through a real client connected to the handler.
+
 ### End-to-end — `apps/web/e2e`
 
 A handful of journeys, not a second suite.

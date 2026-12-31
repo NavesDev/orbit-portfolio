@@ -74,6 +74,9 @@ src/
 | SVG sanitization | Domain (`IconSvg`) | An icon that can execute script is not a valid icon. Validating on construction means no unsanitized value can exist in memory. |
 | Localized text: length, allowed locales, required default | Domain (`LocalizedText`) | `jsonb` has no length limit, so the guarantee `varchar(n)` used to give must be restored somewhere. The domain is where it belongs; the `CHECK` is the second line. |
 | Resolving which locale to render | Application (`Locale` passed into every use case) | Which language a visitor gets is a request-scoped decision, not a property of a project. |
+| Who the author is, tokens, scopes | Presentation (`apps/web/src/lib/auth`) | No use case behaves differently per caller. An entry point either may run it or may not. |
+| Which field a rejected value belongs to | Application | A value object knows its rule was broken, not that it was being used as a title. |
+| Expiring cached reads after a write | Presentation (`apps/web/src/lib/content`) | The cache is the framework's. It wraps the use case, so HTTP and MCP share it. |
 | Negotiating `Accept-Language` | Presentation (proxy) | An HTTP concern. The domain never sees a header. |
 | "Only published items are public" | Application | A use-case policy. The domain allows unpublished entities to exist. |
 | Default ordering | Application specifies, Infrastructure executes | The contract is a use-case concern; the `ORDER BY` is a detail. |
@@ -123,10 +126,11 @@ way.
 
 | Port | Operations |
 | --- | --- |
-| `ProjectRepository` | `findBySlug`, `listPublished`, `listFeatured(limit)`, `save`, `delete` |
-| `TimelineRepository` | `listPublished(limit, offset)` → `{ entries, total }`, `listSkillNames(entryId)` |
-| `SkillRepository` | `listAll`, `findUsage(skillId)`, `save`, `delete` |
-| `SocialLinkRepository` | `listPublished`, `save`, `delete` |
+| `ProjectRepository` | `listFeatured`, `listPublished`, `findPublishedBySlug`, `listSkillUsage`, `listAll`, `findById`, `save(project, skills)`, `delete` |
+| `TimelineRepository` | `listPublished(limit, offset)` → `{ entries, total }`, `listSkillNames(entryId)`, `listAll`, `findById`, `save(entry, skills)`, `delete` |
+| `SkillRepository` | `listAll`, `listInPublishedUse`, `findById`, `save`, `delete`; `findUsage(skillId)` with roadmap 3.7 |
+| `SocialLinkRepository` | `listPublished`, `listAll`, `findById`, `save`, `delete` |
+| `IdGenerator` | `next()` — an id for a new entity, so a use case stays testable |
 | `Clock` | `today()` — deferred, no caller yet. See below. |
 | `DeveloperStatsProvider` | `fetchStats()` — public commit and pull-request counts for FR-21 |
 
@@ -145,6 +149,11 @@ exists yet: FR-13's "ongoing" is an open period, a null column, and
 that reads a date it did not receive — an expired certification would be one —
 rather than shipping as a port with no caller.
 
+**Saving a root saves its skill links in the same transaction.** `save` takes the
+complete list of links and replaces what was stored. A repository translates the
+two failures only the database can see, a taken unique value and a skill still in
+use, into `ContentConflictError`; a driver error never leaves `packages/db`.
+
 `findUsage` returns a `SkillUsage[]` read model, not entities. Reads and writes
 have different shapes; forcing both through one interface is what turns a
 repository into a leaky query builder.
@@ -157,7 +166,7 @@ absent source means for the page — showing the static fallback and saying so.
 Adapters translate their own failures into that error; a `fetch` rejection
 reaching presentation would mean the boundary leaked.
 
-Every read use case takes a `Locale`. Repositories do **not** — they return
+Every public read use case takes a `Locale`. Repositories do **not** — they return
 entities holding a full `LocalizedText`, and the use case resolves the language
 when building its output DTO. Pushing locale into SQL would spread the fallback
 rule across every query; resolving it once in the application layer keeps it in

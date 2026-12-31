@@ -224,7 +224,7 @@ needs a documentation change first.
   caught its absence.
 - **Database.** Migrations are forward-only and idempotent; never edit a migration
   that has run. Conventions live in [data-model.md](docs/domain/data-model.md).
-- **i18n.** No user-facing string is hardcoded in a single language. `pt-BR` is the
+- **i18n.** No user-facing string is hardcoded in a single language. `en-US` is the
   fallback for anything untranslated.
 - **Documentation.** If a change makes a document wrong, the document is corrected
   in the same PR.

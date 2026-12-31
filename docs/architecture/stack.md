@@ -21,20 +21,15 @@ ordinary React. What it adds is what this project needs:
 | --- | --- |
 | Routes `/en-US`, `/pt-BR/projetos` | File-system routing with a `[locale]` segment |
 | Detecting the visitor's language | Middleware, before the page renders |
-| Reading Postgres without exposing an API | Server Components |
-| Public endpoints for other projects (Phase 6) | Route Handlers under `src/app/api/` |
-| The page asking for more of its own content | Server Actions — see below |
+| Content API, MCP endpoint and sign-in | Route Handlers under `src/app/api/` |
+| Checking that a project exists before answering 200 | Server Components |
 | Deploy | First-party on Vercel, no configuration |
 
-**Server Actions, not endpoints, when the site reads its own content on
-demand.** A statically generated page that pages through a list has to ask the
-server for the next page, and `monorepo.md` § "The HTTP surface" rule 2 rules
-out a route under `/api/v1` to serve it: `/api/*` exists for other projects, not
-for this one to call itself. An action is not an HTTP surface anyone else can reach — no
-public path, no version segment, no CORS entry, no rate-limit rule — and it
-leaves the page's first render prerendered, with only the action running per
-request. It is still an untrusted entry point and validates its arguments like
-one. The timeline's "show more" is the first use.
+**One read path.** The site, MCP clients and other projects read the same public
+API. Until sprint 3 pages queried the database in Server Components and one
+Server Action paged the timeline. Changed in #34: content is now edited while the
+site is running, and a single path is easier to reason about than three. The
+cost is that the initial HTML no longer carries persisted content.
 
 Plain React (Vite) would leave routing, server rendering and the HTTP surface to
 assemble by hand — and the endpoints would need a separate server, which is the
@@ -52,21 +47,18 @@ per-component:
 
 | Section | Kind | Why |
 | --- | --- | --- |
-| Page shells (`page.tsx`, `layout.tsx`) | Server | Fetch content for the requested locale, pass it down as props |
+| Page shells (`page.tsx`, `layout.tsx`) | Server | Static copy for the locale. The project page also checks its slug, so an unknown one is a real 404 |
 | Language switcher | Client | Writes the cookie, navigates to the other prefix |
-| Project cards, timeline cards | Server | Static markup from data |
-| Footer links | Server | `icon_svg` is inlined at render time |
+| Projects, timeline, stat band, footer links, project detail | **Client** | Fetch from `/api/v1`; own their loading, error and empty states |
 | Hero canvas field | **Client** | `requestAnimationFrame`, pointer tracking |
 | Skills orbit canvas | **Client** | Canvas animation, hit testing, click handling |
 | Skill and project modals | **Client** | Open/close state |
 | Scroll progress, timeline spine fill, stat band parallax | **Client** | Scroll listeners |
 
-The rule that follows: **data fetching happens in Server Components and is passed
-down as props.** A Client Component never queries the database — it receives
-plain serializable data, already resolved to one language: a Client Component
-receives `string`, never a `LocalizedText` or raw `jsonb`. The prototype's interactive pieces
-(`heroField`, `skillsCanvas`, the modals, the scroll handlers)
-all become Client Components fed by a Server Component above them.
+The rule that follows: **a section fetches through `src/lib/api/`, never with a
+`fetch` of its own.** That module owns the URLs, the response types and the
+error handling. A Client Component receives `string`, never a `LocalizedText` or
+raw `jsonb` (NFR-13).
 
 ## Localization and routing
 
@@ -128,26 +120,27 @@ one that may lag behind.
 
 ## Data access
 
-Pages import `@portfolio/db` directly. No HTTP hop, no fetch, no cache layer for
-the site's own content — the page and the database query run in the same
-process.
+Route Handlers call use cases, wired in the composition root under `src/lib/`.
+The browser calls the Route Handlers. Server code never calls the site's own HTTP
+API: the MCP tools and the project page's slug check use the same composition
+root directly.
 
 `@portfolio/db` must never be imported from a Client Component. Doing so leaks a
-database driver and connection string into the browser bundle; the boundary is
-the composition root in `src/lib/`.
+database driver and connection string into the browser bundle.
 
-## Rendering strategy
+## Rendering and caching strategy
 
-Portfolio content changes rarely, so pages are **statically generated and
-revalidated on a timer** rather than rendered per request:
+Page shells are static. Content is cached on the server, below the Route
+Handlers, with `unstable_cache` and one tag per resource:
 
-```ts
-export const revalidate = 3600;
-```
+- A cached read lives for at most an hour, which covers a row edited by SQL.
+- A write calls `revalidateTag(tag, { expire: 0 })`, so the next read waits for
+  fresh data instead of receiving a stale copy.
+- Responses tell browsers and CDNs to revalidate. A copy held outside the
+  server cannot be expired by a write.
 
-Publishing an edit can force an immediate rebuild through on-demand
-revalidation. Route Handlers under `/api/v1` are always dynamic — they run per
-request and are never cached.
+`unstable_cache` is used because its successor, `use cache`, needs the
+`cacheComponents` flag, which this project has not adopted.
 
 ## TypeScript
 

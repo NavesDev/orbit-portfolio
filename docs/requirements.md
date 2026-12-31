@@ -84,12 +84,25 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | FR-27 | An unknown or unpublished slug MUST return 404. |
 | FR-28 | Unpublished content MUST NOT be reachable by any public route. |
 
+## Functional — content API and MCP
+
+| ID | Requirement |
+| --- | --- |
+| FR-37 | Published content MUST be readable at `/api/v1` with no credential. |
+| FR-38 | Creating, editing, publishing, unpublishing and deleting content MUST require the author's authorization, over HTTP and MCP alike. |
+| FR-39 | Only one GitHub account, matched by its numeric id, MUST be able to authorize a client. |
+| FR-40 | New projects, timeline entries and social links MUST start unpublished. |
+| FR-41 | Deleting MUST be permanent, separate from unpublishing, and confirmed by naming the item. |
+| FR-42 | A write MUST be visible to the next public read. |
+| FR-43 | The public skill list MUST contain only skills that published content uses. |
+| FR-44 | Each section that reads the API MUST have a loading, an error and an empty state; the error MUST offer a retry, and one section's failure MUST NOT affect another. |
+
 ## Non-functional
 
 | ID | Requirement |
 | --- | --- |
-| NFR-01 | Pages MUST be statically generated and revalidated on a timer (`revalidate = 3600`). |
-| NFR-02 | Content MUST be read in Server Components; no Client Component may import the database package. |
+| NFR-01 | Page shells and static copy MUST be statically generated. Persisted content MUST be read from the public API, whose server cache lasts at most one hour and expires immediately when a write affects it. |
+| NFR-02 | The browser MUST read persisted content through `/api/v1`. No Client Component may import the database package. |
 | NFR-03 | The database driver, the connection string and any provider credential MUST NOT appear in the client bundle. |
 | NFR-04 | Layout MUST work at 380 px, 760 px and desktop widths. |
 | NFR-05 | Modals MUST close on `Escape` and return focus to the trigger. |
@@ -102,16 +115,19 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | NFR-12 | The locale redirect on `/` MUST NOT be cached across visitors. |
 | NFR-13 | Client Components MUST receive resolved strings, never `LocalizedText` or raw `jsonb`. |
 | NFR-14 | `Accept-Language` MUST be read to pick a language and not stored. |
+| NFR-15 | Writing MUST be denied when the author's account id or any authentication secret is missing. Public reads MUST keep working. |
+| NFR-16 | An access token MUST expire within 15 minutes, and access MUST be revocable without a deployment. |
+| NFR-17 | A skeleton MUST reserve the size of the content it stands for and MUST respect `prefers-reduced-motion`. |
 
 ## Out of scope for v1
 
 | ID | Item | Why |
 | --- | --- | --- |
 | WN-01 | Telemetry endpoints | Deferred to Phase 6 — needs its own design pass |
-| WN-02 | Admin interface | Content is edited by SQL or seed until it hurts |
+| WN-02 | Admin screen | Content is managed through the API and the MCP server (FR-37 to FR-43). A screen of its own is not planned. |
 | WN-03 | ~~Live GitHub statistics~~ | **Brought into scope in #4.** Commit and pull-request counts are read through a port, and no stand-in when no account is configured or GitHub is unreachable: the figure renders as a placeholder instead, so the site never claims a number it did not read. The coffee figure is not read from anywhere either: it is two cups for every day of the year so far, which is a claim about a habit that a visitor can check against the date. With the counts live, nothing on the band is unaccounted for and its note is not rendered at all. |
 | WN-04 | Contact form | The footer links to e-mail |
-| WN-05 | Authentication | Nothing to protect while everything is public and read-only |
+| WN-05 | ~~Authentication~~ | **Brought into scope in #34** for writing only. Visitors never sign in. |
 | WN-06 | A third locale | Two are enough to prove the model; adding one is a key and a route segment |
 
 ## Open against the prototype
@@ -160,3 +176,4 @@ Every requirement is delivered by a phase in [roadmap.md](roadmap.md):
 | FR-25…FR-28 | 4 |
 | NFR-01 verified in production | 5 |
 | WN-01 | 6 |
+| FR-37…FR-44, NFR-15…NFR-17 | 7 |

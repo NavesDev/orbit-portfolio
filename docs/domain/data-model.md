@@ -11,6 +11,10 @@ PostgreSQL. 6 tables, 2 enums, bilingual content.
 | [`project_skill`](#5-project_skill) | Project ↔ skill, with usage note |
 | [`timeline_entry_skill`](#6-timeline_entry_skill) | Timeline entry ↔ skill, with usage note |
 
+Sign-in adds the `auth_*` tables. They belong to the authentication library, not
+to this model: their columns keep the names it expects, and no portfolio table
+references them.
+
 ---
 
 ## Conventions
