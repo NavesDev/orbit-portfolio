@@ -45,21 +45,7 @@ export function ProjectGallery({ title, imageUrls, content }: GalleryProps) {
           )}
           renderFooter={(current, show) =>
             imageUrls.length === 1 ? null : (
-              <ul className={styles.thumbnails}>
-                {imageUrls.map((url, index) => (
-                  <li key={url}>
-                    <button
-                      type="button"
-                      className={styles.thumbnail}
-                      aria-label={`${content.gallery.show} ${index + 1}`}
-                      aria-current={index === current}
-                      onClick={() => show(index)}
-                    >
-                      <img src={url} alt="" loading="lazy" decoding="async" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <Thumbnails imageUrls={imageUrls} current={current} content={content} show={show} />
             )
           }
         />
@@ -75,6 +61,54 @@ export function ProjectGallery({ title, imageUrls, content }: GalleryProps) {
         />
       )}
     </>
+  );
+}
+
+/** The filmstrip. It scrolls along when the current image's thumbnail is out of sight. */
+function Thumbnails({
+  imageUrls,
+  current,
+  content,
+  show,
+}: Omit<GalleryProps, 'title'> & {
+  readonly current: number;
+  readonly show: (index: number) => void;
+}) {
+  const stripRef = useRef<HTMLUListElement | null>(null);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    const thumbnail = strip?.children[current];
+
+    if (strip === null || thumbnail === undefined) {
+      return;
+    }
+
+    // Not `scrollIntoView`, which would also scroll the page down to the strip.
+    const bounds = strip.getBoundingClientRect();
+    const { left, right } = thumbnail.getBoundingClientRect();
+
+    if (left < bounds.left || right > bounds.right) {
+      strip.scrollLeft += (left + right - bounds.left - bounds.right) / 2;
+    }
+  }, [current]);
+
+  return (
+    <ul ref={stripRef} className={styles.thumbnails}>
+      {imageUrls.map((url, index) => (
+        <li key={url}>
+          <button
+            type="button"
+            className={styles.thumbnail}
+            aria-label={`${content.gallery.show} ${index + 1}`}
+            aria-current={index === current}
+            onClick={() => show(index)}
+          >
+            <img src={url} alt="" loading="lazy" decoding="async" />
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
