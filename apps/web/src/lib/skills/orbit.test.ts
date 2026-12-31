@@ -2,12 +2,13 @@ import type { SkillView } from '@portfolio/core';
 import { describe, expect, it } from 'vitest';
 
 import * as ORBIT_CONSTANTS from './constants/orbit';
-import { buildOrbit, emphasisOf, positionOf } from './orbit';
+import { buildOrbit, emphasisOf, positionOf, fitOf } from './orbit';
 
 const used = (name: string, times: number): SkillView => ({
   name,
   category: 'backend',
   imageUrl: null,
+  related: [],
   usages: Array.from({ length: times }, () => ({
     title: 'Navi',
     projectSlug: 'navi',
@@ -43,21 +44,38 @@ describe('buildOrbit', () => {
     const byUse = [...skills].sort((a, b) => b.skill.usages.length - a.skill.usages.length);
     const rings = byUse.map(({ ring }) => ring);
 
-    expect(ringCount).toBe(ORBIT_CONSTANTS.MAX_RINGS);
+    expect(ringCount).toBe(ORBIT_CONSTANTS.WIDE_LAYOUT.maxRings);
     expect(rings).toEqual([...rings].sort((a, b) => a - b));
-    expect(new Set(rings).size).toBe(ORBIT_CONSTANTS.MAX_RINGS);
+    expect(new Set(rings).size).toBe(ORBIT_CONSTANTS.WIDE_LAYOUT.maxRings);
   });
 
   it('merges neighbouring counts when fewer rings are asked for', () => {
     const skills = [5, 4, 3, 2, 1].map((times) => used(`${times}`, times));
 
     expect(
-      buildOrbit(skills, ORBIT_CONSTANTS.MAX_RINGS_PHONE).skills.map(({ ring }) => ring),
+      buildOrbit(skills, ORBIT_CONSTANTS.PHONE_LAYOUT).skills.map(({ ring }) => ring),
     ).toEqual([0, 0, 1, 1, 2]);
   });
 
+  // How many skills share each count, the most used first.
+  it.each([[[2, 4, 5, 7, 7]], [[1, 4, 4, 6, 7, 4]], [[5, 4, 6, 7, 4]], [[1, 1, 30]]])(
+    'keeps logos from covering each other for a whole turn, with %j',
+    (sizes) => {
+      const skills = sizes.flatMap((size, index) =>
+        Array.from({ length: size }, (_, n) => used(`${index}-${n}`, sizes.length - index)),
+      );
+
+      for (const layout of [ORBIT_CONSTANTS.WIDE_LAYOUT, ORBIT_CONSTANTS.PHONE_LAYOUT]) {
+        const { skills: placed, ringCount, scale } = buildOrbit(skills, layout);
+
+        expect(scale).toBeLessThanOrEqual(1);
+        expect(fitOf(placed, placed, ringCount, layout)).toBeGreaterThanOrEqual(scale);
+      }
+    },
+  );
+
   it('has nothing to show without skills', () => {
-    expect(buildOrbit([])).toEqual({ ringCount: 0, skills: [] });
+    expect(buildOrbit([])).toEqual({ ringCount: 0, scale: 1, skills: [] });
   });
 });
 
