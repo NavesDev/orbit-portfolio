@@ -51,7 +51,7 @@ per-component:
 | Language switcher | Client | Writes the cookie, navigates to the other prefix |
 | Projects, timeline, stat band, footer links, project detail | **Client** | Fetch from `/api/v1`; own their loading, error and empty states |
 | Hero canvas field | **Client** | `requestAnimationFrame`, pointer tracking |
-| Skills orbit canvas | **Client** | Canvas animation, hit testing, click handling |
+| Skills orbit | **Client** | Rings on a canvas; each skill is a real `<button>` moved over it, so it needs no hit testing and works by keyboard |
 | Skill and project modals | **Client** | Open/close state |
 | Scroll progress, timeline spine fill, stat band parallax | **Client** | Scroll listeners |
 

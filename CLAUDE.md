@@ -98,7 +98,7 @@ composition root in `apps/web/src/lib/`. Same map, split across packages.
   `DateRange`, `ProgressPercent`, `Url`, `IconSvg` (SVG sanitization is a
   security boundary), `LocalizedText` (length budget, known locale keys,
   required `en-US`). A `CHECK` is not the definition of a rule.
-- **Reads and writes have different shapes.** `SkillRepository.findUsage`
+- **Reads and writes have different shapes.** `SkillRepository.listPublishedUsage`
   returns a `SkillUsage[]` read model, not entities.
 
 ### Next.js specifics

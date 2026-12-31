@@ -281,8 +281,7 @@ translation, to serve a display detail.
 
 **Why `visual_svg` lives on the aggregate rather than being derived from
 `category` (U-5).** The prototype's artwork — a node grid, concentric rings, a
-line chart — differs per project in a way `category` cannot predict, unlike the
-skills orbit's ring colours, which are a fixed function of `skill_category`.
+line chart — differs per project in a way `category` cannot predict.
 Reusing `IconSvg` rather than introducing a second sanitizer keeps the one
 security boundary (NFR-07) responsible for every piece of markup this database
 ever renders as-is.
@@ -371,19 +370,10 @@ opens a modal listing where it was used and what it did there. That text has no
 other home: it belongs to the pairing, not to the skill and not to the project.
 Without it the interaction has nothing to show.
 
-Query behind the modal — the only place two tables are unioned:
-
-```sql
-SELECT 'project' AS source, p.title, p.slug, ps.usage_note
-  FROM project_skill ps
-  JOIN projects p ON p.id = ps.project_id
- WHERE ps.skill_id = $1 AND p.is_published
-UNION ALL
-SELECT t.kind::text, t.title, NULL, ts.usage_note
-  FROM timeline_entry_skill ts
-  JOIN timeline_entries t ON t.id = ts.timeline_entry_id
- WHERE ts.skill_id = $1 AND t.is_published;
-```
+`PostgresSkillRepository.listPublishedUsage` reads every pairing of published
+content in one query, the only place the two join tables are unioned. The same
+rows give each skill its count, which is its distance from the center of the
+orbit (FR-20), so neither is stored.
 
 Localized columns come back as `jsonb`; the mapper turns them into
 `LocalizedText` and the use case resolves the locale.

@@ -49,7 +49,7 @@ src/
     use-cases/
       projects/        ListFeaturedProjects, ListProjects, GetProjectBySlug
       timeline/        GetTimeline
-      skills/          GetSkillGraph, GetSkillUsage
+      skills/          ListSkills
       social/          ListSocialLinks
       content/         ManageProjects, ManageTimeline, ManageSkills,
                        ManageSocialLinks — list, get, create, update, delete
@@ -131,7 +131,7 @@ way.
 | --- | --- |
 | `ProjectRepository` | `listFeatured`, `listPublished`, `findPublishedBySlug`, `listSkillUsage`, `listAll`, `findById`, `save(project, skills)`, `delete` |
 | `TimelineRepository` | `listPublished(limit, offset)` → `{ entries, total }`, `listSkillNames(entryId)`, `listAll`, `findById`, `save(entry, skills)`, `delete` |
-| `SkillRepository` | `listAll`, `listInPublishedUse`, `findById`, `save`, `delete`; `findUsage(skillId)` with roadmap 3.7 |
+| `SkillRepository` | `listAll`, `listPublishedUsage`, `findById`, `save`, `delete` |
 | `SocialLinkRepository` | `listPublished`, `listAll`, `findById`, `save`, `delete` |
 | `IdGenerator` | `next()` — an id for a new entity, so a use case stays testable |
 | `Clock` | `today()` — deferred, no caller yet. See below. |
@@ -158,7 +158,7 @@ stored. A repository translates the
 two failures only the database can see, a taken unique value and a skill still in
 use, into `ContentConflictError`; a driver error never leaves `packages/db`.
 
-`findUsage` returns a `SkillUsage[]` read model, not entities. Reads and writes
+`listPublishedUsage` returns a `SkillUsage[]` read model, not entities. Reads and writes
 have different shapes; forcing both through one interface is what turns a
 repository into a leaky query builder.
 
