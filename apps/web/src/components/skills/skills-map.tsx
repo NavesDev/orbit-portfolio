@@ -3,9 +3,10 @@
 import type { Locale, SkillCategory, SkillView } from '@portfolio/core';
 import { useMemo, useRef, useState } from 'react';
 
-import { REDUCED_MOTION_QUERY } from '../../constants/media-queries';
+import { PHONE_QUERY, REDUCED_MOTION_QUERY } from '../../constants/media-queries';
 import type { SiteContent } from '../../content/types';
 import { useMediaQuery } from '../../hooks/use-media-query';
+import * as ORBIT_CONSTANTS from '../../lib/skills/constants/orbit';
 import { buildOrbit } from '../../lib/skills/orbit';
 import * as SKILLS_CONSTANTS from './constants/skills';
 import { SkillModal } from './skill-modal';
@@ -22,12 +23,20 @@ export function SkillsMap({
   readonly content: SiteContent['skills'];
   readonly locale: Locale;
 }) {
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const isStill = useMediaQuery(REDUCED_MOTION_QUERY);
   const [active, setActive] = useState<SkillCategory | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [opened, setOpened] = useState<SkillView | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const orbit = useMemo(() => buildOrbit(skills), [skills]);
+  const orbit = useMemo(
+    () =>
+      buildOrbit(
+        skills,
+        isPhone ? ORBIT_CONSTANTS.MAX_RINGS_PHONE : ORBIT_CONSTANTS.MAX_RINGS,
+      ),
+    [skills, isPhone],
+  );
 
   const categories = SKILLS_CONSTANTS.CATEGORIES.filter((category) =>
     skills.some((skill) => skill.category === category),

@@ -99,6 +99,9 @@
 .sky {
   --inner: 58px;
   --outer: 34px;
+  /* The first ring, as a share of the last, and the room around the last. */
+  --first: 0.3;
+  --room: 4px;
   position: relative;
   /* Its own stacking order, so no logo rises above the nav. */
   isolation: isolate;
@@ -111,8 +114,9 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: calc((100% - var(--outer) - 4px) * var(--share));
-  height: calc((100% - var(--outer) - 4px) * var(--share));
+  --share: calc(1 - (1 - var(--first)) * var(--emphasis));
+  width: calc((100% - var(--outer) - var(--room)) * var(--share));
+  height: calc((100% - var(--outer) - var(--room)) * var(--share));
   translate: -50% -50%;
   border: 0.5px solid var(--line-strong);
   border-radius: 50%;
@@ -268,27 +272,30 @@
   .pause {
     margin-left: auto;
   }
+}
 
-  .sky {
-    --inner: 38px;
-    --outer: 24px;
-    height: 500px;
-  }
-
-  /* One word a line, so it fits inside the first ring. */
+/* One word a line, so it fits inside the first ring. */
+@media (max-width: 900px) {
   .center {
     width: min-content;
-    font-size: 17px;
   }
 }
 
-@media (max-width: 350px) {
+/* The orbit takes the whole width of a phone, and everything scales with it. */
+@media (max-width: 600px) {
   .sky {
-    --inner: 30px;
+    --inner: 12.4vw;
+    --outer: 9.4vw;
+    --first: 0.38;
+    --room: 22px;
+    height: 128vw;
+    margin: 16px calc(var(--pad-x) * -1) 0;
+    /* The glow of a logo may pass the edge of the screen. */
+    overflow-x: clip;
   }
 
   .center {
-    font-size: 14px;
+    font-size: 5vw;
   }
 }
 

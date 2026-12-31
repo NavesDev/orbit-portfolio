@@ -1,8 +1,8 @@
 /** More rings than this would not fit between the name at the center and the edge. */
 export const MAX_RINGS = 5;
 
-/** Radius of the innermost ring, as a share of the outermost one. */
-export const INNER_RADIUS_RATIO = 0.3;
+/** On a phone, fewer rings leave room for logos large enough to see and tap. */
+export const MAX_RINGS_PHONE = 3;
 
 export const FULL_TURN = Math.PI * 2;
 

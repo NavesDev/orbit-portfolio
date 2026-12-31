@@ -19,11 +19,14 @@ export interface Orbit {
  * center, and the same use is the same ring. When there are more different
  * counts than rings, neighbouring counts share one.
  */
-export function buildOrbit(skills: readonly SkillView[]): Orbit {
+export function buildOrbit(
+  skills: readonly SkillView[],
+  maxRings: number = ORBIT_CONSTANTS.MAX_RINGS,
+): Orbit {
   const counts = [...new Set(skills.map((skill) => skill.usages.length))].sort(
     (left, right) => right - left,
   );
-  const ringCount = Math.min(counts.length, ORBIT_CONSTANTS.MAX_RINGS);
+  const ringCount = Math.min(counts.length, maxRings);
   const rings = Array.from({ length: ringCount }, (): SkillView[] => []);
 
   for (const skill of skills) {
@@ -46,16 +49,12 @@ export function buildOrbit(skills: readonly SkillView[]): Orbit {
   };
 }
 
-/** How much a ring stands out: 1 at the center, 0 at the edge. */
+/**
+ * How much a ring stands out: 1 at the center, 0 at the edge. A ring on its own
+ * sits halfway. The stylesheet derives the size of the ring from it too.
+ */
 export function emphasisOf(ring: number, ringCount: number): number {
-  return ringCount <= 1 ? 1 : 1 - ring / (ringCount - 1);
-}
-
-/** The size of a ring, as a share of the outermost one. */
-export function ringShare(ring: number, ringCount: number): number {
-  const inner = ORBIT_CONSTANTS.INNER_RADIUS_RATIO;
-
-  return ringCount <= 1 ? 1 : inner + ((1 - inner) * ring) / (ringCount - 1);
+  return ringCount <= 1 ? 0.5 : 1 - ring / (ringCount - 1);
 }
 
 /** Where a skill is after `elapsedMs`, measured from the center. */

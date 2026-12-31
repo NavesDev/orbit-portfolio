@@ -4,7 +4,7 @@ import type { SkillCategory, SkillView } from '@portfolio/core';
 import { type CSSProperties, useEffect, useRef } from 'react';
 
 import * as ORBIT_CONSTANTS from '../../lib/skills/constants/orbit';
-import { emphasisOf, type Orbit, positionOf, ringShare } from '../../lib/skills/orbit';
+import { emphasisOf, type Orbit, positionOf } from '../../lib/skills/orbit';
 import { SkillLogo } from './skill-logo';
 import styles from './skills-section.module.css';
 
@@ -123,7 +123,7 @@ export function SkillsOrbit({
           key={ring}
           data-ring
           className={styles.ring}
-          style={{ '--share': ringShare(ring, orbit.ringCount) } as CSSProperties}
+          style={{ '--emphasis': emphasisOf(ring, orbit.ringCount) } as CSSProperties}
         />
       ))}
 

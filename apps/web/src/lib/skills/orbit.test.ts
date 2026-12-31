@@ -2,7 +2,7 @@ import type { SkillView } from '@portfolio/core';
 import { describe, expect, it } from 'vitest';
 
 import * as ORBIT_CONSTANTS from './constants/orbit';
-import { buildOrbit, emphasisOf, positionOf, ringShare } from './orbit';
+import { buildOrbit, emphasisOf, positionOf } from './orbit';
 
 const used = (name: string, times: number): SkillView => ({
   name,
@@ -48,21 +48,23 @@ describe('buildOrbit', () => {
     expect(new Set(rings).size).toBe(ORBIT_CONSTANTS.MAX_RINGS);
   });
 
+  it('merges neighbouring counts when fewer rings are asked for', () => {
+    const skills = [5, 4, 3, 2, 1].map((times) => used(`${times}`, times));
+
+    expect(
+      buildOrbit(skills, ORBIT_CONSTANTS.MAX_RINGS_PHONE).skills.map(({ ring }) => ring),
+    ).toEqual([0, 0, 1, 1, 2]);
+  });
+
   it('has nothing to show without skills', () => {
     expect(buildOrbit([])).toEqual({ ringCount: 0, skills: [] });
   });
 });
 
 describe('the geometry', () => {
-  it('makes rings grow, and stand out less, from the center to the edge', () => {
+  it('makes a ring stand out less from the center to the edge', () => {
     expect([0, 1, 2].map((ring) => emphasisOf(ring, 3))).toEqual([1, 0.5, 0]);
-    expect(ringShare(0, 3)).toBe(ORBIT_CONSTANTS.INNER_RADIUS_RATIO);
-    expect(ringShare(1, 3)).toBeCloseTo(0.65);
-    expect(ringShare(2, 3)).toBe(1);
-  });
-
-  it('uses the whole space, and stands out, when there is one ring', () => {
-    expect([emphasisOf(0, 1), ringShare(0, 1)]).toEqual([1, 1]);
+    expect(emphasisOf(0, 1)).toBe(0.5);
   });
 
   it('moves a skill along its ring as time passes', () => {
