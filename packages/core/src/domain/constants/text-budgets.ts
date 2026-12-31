@@ -21,3 +21,6 @@ export const DESCRIPTION_MAX_LENGTH = 8000;
  * one file holding every budget is what makes the two easy to keep equal.
  */
 export const ORGANIZATION_MAX_LENGTH = 160;
+
+/** `skills.name` is `varchar(60)`: a proper noun, never translated. */
+export const SKILL_NAME_MAX_LENGTH = 60;

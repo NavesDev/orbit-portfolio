@@ -1,5 +1,6 @@
 import type { Project } from '../../domain/entities/project.ts';
 import type { ProjectSkillUsage } from '../read-models/project-skill-usage.ts';
+import type { SkillLinkedRepository } from './content-repository.ts';
 
 /**
  * Persistence for portfolio work, declared here and implemented by
@@ -21,8 +22,9 @@ import type { ProjectSkillUsage } from '../read-models/project-skill-usage.ts';
  * exist for any published project, not only the handful the home page
  * features.
  */
-export interface ProjectRepository {
+export interface ProjectRepository extends SkillLinkedRepository<Project> {
   listFeatured(): Promise<Project[]>;
+  listPublished(): Promise<Project[]>;
   listSkillUsage(projectId: string): Promise<ProjectSkillUsage[]>;
   findPublishedBySlug(slug: string): Promise<Project | null>;
 }

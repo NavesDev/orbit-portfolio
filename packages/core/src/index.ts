@@ -20,6 +20,7 @@ export {
   CATEGORY_MAX_LENGTH,
   DESCRIPTION_MAX_LENGTH,
   ORGANIZATION_MAX_LENGTH,
+  SKILL_NAME_MAX_LENGTH,
   TAG_MAX_LENGTH,
   TAGS_MAX_ITEMS,
   TITLE_MAX_LENGTH,
@@ -139,3 +140,39 @@ export {
   type GetTimelineOutput,
   type TimelinePageRequest,
 } from './application/use-cases/timeline/get-timeline.ts';
+export {
+  isSkillCategory,
+  SKILL_CATEGORIES,
+  type SkillCategory,
+} from './domain/enums/skill-category.ts';
+export {
+  InvalidSkillError,
+  SKILL_VIOLATIONS,
+  type SkillViolation,
+} from './domain/errors/invalid-skill-error.ts';
+export { Skill, type SkillProperties } from './domain/entities/skill.ts';
+export type {
+  ContentPatch,
+  LocalizedValues,
+  ProjectContent,
+  SkillContent,
+  SkillLinkContent,
+  SocialLinkContent,
+  Stored,
+  TimelineEntryContent,
+} from './application/dto/content.ts';
+export { ContentConflictError } from './application/errors/content-conflict-error.ts';
+export { ContentNotFoundError } from './application/errors/content-not-found-error.ts';
+export { InvalidContentError } from './application/errors/invalid-content-error.ts';
+export type {
+  ContentRepository,
+  SkillLinkedRepository,
+} from './application/ports/content-repository.ts';
+export type { IdGenerator } from './application/ports/id-generator.ts';
+export type { SkillRepository } from './application/ports/skill-repository.ts';
+export type { SkillLink } from './application/read-models/skill-link.ts';
+export { ManageContent } from './application/use-cases/content/manage-content.ts';
+export { ManageProjects } from './application/use-cases/content/manage-projects.ts';
+export { ManageSkills } from './application/use-cases/content/manage-skills.ts';
+export { ManageSocialLinks } from './application/use-cases/content/manage-social-links.ts';
+export { ManageTimeline } from './application/use-cases/content/manage-timeline.ts';
