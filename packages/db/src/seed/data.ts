@@ -33,8 +33,7 @@ export interface SeedProject {
   description: Localized;
   tags: LocalizedList;
   visualSvg: string | null;
-  imageUrl: string | null;
-  hoverImageUrl: string | null;
+  imageUrls: readonly string[];
   repoUrl: string | null;
   liveUrl: string | null;
   progressPercent: number;
@@ -177,8 +176,12 @@ export const seedContent: SeedContent = {
       },
       // This site's own palette: paper `--bg` under `--blue` line work. A planet
       // on its ring for the name, scattered through the hero's particle field.
-      imageUrl: '/projects/orbit-portfolio.webp',
-      hoverImageUrl: '/projects/orbit-portfolio-hover.webp',
+      imageUrls: [
+        '/projects/orbit-portfolio.webp',
+        '/projects/orbit-portfolio-2.webp',
+        '/projects/orbit-portfolio-3.webp',
+        '/projects/orbit-portfolio-4.webp',
+      ],
       visualSvg: projectVisual(
         surface('rgb(250,250,248)') +
           '<circle cx="52" cy="52" r="2" fill="rgb(37,106,191)" opacity="0.22"/>' +
@@ -301,8 +304,11 @@ export const seedContent: SeedContent = {
       // which is `apps/mobile/assets/navi-mark.png` reduced to what survives
       // at card size. Drawn as two mirrored blades it read as an M: two peaks
       // and a valley between them are not the letter the project is named for.
-      imageUrl: '/projects/navi.webp',
-      hoverImageUrl: '/projects/navi-hover.webp',
+      imageUrls: [
+        '/projects/navi.webp',
+        '/projects/navi-2.webp',
+        '/projects/navi-3.webp',
+      ],
       visualSvg: projectVisual(
         surface('#131313') +
           '<path d="M104,158 L104,74 L196,158 L196,74" fill="none" stroke="#d4c5b9"' +
@@ -394,8 +400,12 @@ export const seedContent: SeedContent = {
       // Deliberately still. A new tab is a screen at rest, and the one moving
       // part here was a pulsing dot on a widget header — motion that stood for
       // nothing the extension does.
-      imageUrl: '/projects/personal-dashboard.webp',
-      hoverImageUrl: '/projects/personal-dashboard-hover.webp',
+      imageUrls: [
+        '/projects/personal-dashboard.webp',
+        '/projects/personal-dashboard-2.webp',
+        '/projects/personal-dashboard-3.webp',
+        '/projects/personal-dashboard-4.webp',
+      ],
       visualSvg: projectVisual(
         surface('#0d0d0f') +
           '<circle cx="150" cy="42" r="16" fill="none" stroke="#22d3ee" stroke-width="2"/>' +

@@ -37,6 +37,13 @@ export const enUS: SiteContent = {
     skillsHeading: 'Applied skills',
     backCta: 'Back to home',
     screenshotLabel: 'Screenshot',
+    gallery: {
+      label: 'Screenshots',
+      show: 'Show screenshot',
+      previous: 'Previous screenshot',
+      next: 'Next screenshot',
+      close: 'Close',
+    },
   },
   timeline: {
     kicker: 'Trajectory',

@@ -25,8 +25,7 @@ function project(overrides: Partial<ProjectProperties> = {}): Project {
     progress: ProgressPercent.create(100),
     period: DateRange.create({ startedOn: '2026-08-08', endedOn: null }),
     visualSvg: null,
-    imageUrl: null,
-    hoverImageUrl: null,
+    imageUrls: [],
     isFeatured: true,
     isPublished: true,
     sortOrder: 0,
@@ -109,8 +108,7 @@ describe('ListFeaturedProjects', () => {
       tags: ['Next.js'],
       progressPercent: 100,
       visualSvg: null,
-      imageUrl: null,
-      hoverImageUrl: null,
+      imageUrls: [],
       repoUrl: 'https://github.com/NavesDev/orbit-portfolio',
     });
   });

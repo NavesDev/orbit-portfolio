@@ -38,6 +38,13 @@ export const ptBR: SiteContent = {
     skillsHeading: 'Habilidades aplicadas',
     backCta: 'Voltar para o início',
     screenshotLabel: 'Captura de tela',
+    gallery: {
+      label: 'Capturas de tela',
+      show: 'Mostrar captura',
+      previous: 'Captura anterior',
+      next: 'Próxima captura',
+      close: 'Fechar',
+    },
   },
   timeline: {
     kicker: 'Trajetória',

@@ -5,3 +5,6 @@
  * `..`. SVG is absent on purpose: `IconSvg` is the only way in for markup.
  */
 export const SITE_PATH_PATTERN = /^(?:\/[a-z0-9][a-z0-9._-]*)+\.(?:avif|jpe?g|png|webp)$/i;
+
+/** How many screenshots one project may hold. `ck_projects__image_urls` repeats it. */
+export const LIST_MAX_ITEMS = 8;

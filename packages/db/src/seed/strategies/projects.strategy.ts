@@ -13,9 +13,8 @@ export class ProjectsSeedStrategy implements SeedStrategy {
       await client.query(
         `INSERT INTO projects (id, slug, title, category, description, tags, visual_svg,
                                repo_url, live_url, progress_percent, started_on, ended_on,
-                               is_featured, is_published, sort_order, image_url,
-                               hover_image_url)
-              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+                               is_featured, is_published, sort_order, image_urls)
+              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
          ON CONFLICT (id) DO UPDATE
                 SET slug = EXCLUDED.slug,
                     title = EXCLUDED.title,
@@ -31,8 +30,7 @@ export class ProjectsSeedStrategy implements SeedStrategy {
                     is_featured = EXCLUDED.is_featured,
                     is_published = EXCLUDED.is_published,
                     sort_order = EXCLUDED.sort_order,
-                    image_url = EXCLUDED.image_url,
-                    hover_image_url = EXCLUDED.hover_image_url,
+                    image_urls = EXCLUDED.image_urls,
                     updated_at = now()`,
         [
           id,
@@ -50,8 +48,7 @@ export class ProjectsSeedStrategy implements SeedStrategy {
           project.isFeatured,
           project.isPublished,
           project.sortOrder,
-          project.imageUrl,
-          project.hoverImageUrl,
+          project.imageUrls,
         ],
       );
 

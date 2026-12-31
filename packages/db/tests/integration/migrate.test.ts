@@ -109,6 +109,7 @@ describe('migrate', () => {
       'ck_projects__category',
       'ck_projects__date_order',
       'ck_projects__description',
+      'ck_projects__image_urls',
       'ck_projects__progress_range',
       'ck_projects__tags',
       'ck_projects__title',

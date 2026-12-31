@@ -21,8 +21,7 @@ export function toCardView(project: Project, locale: Locale): ProjectCardView {
     tags: project.tags === null ? [] : [...project.tags.resolve(locale)],
     progressPercent: project.progress.value,
     visualSvg: project.visualSvg?.toString() ?? null,
-    imageUrl: project.imageUrl?.toString() ?? null,
-    hoverImageUrl: project.hoverImageUrl?.toString() ?? null,
+    imageUrls: project.imageUrls.map(String),
     repoUrl: project.repoUrl?.toString() ?? null,
   };
 }

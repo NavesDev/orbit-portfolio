@@ -247,8 +247,7 @@ the front end, keyed off `category`.
 | `live_url` | `varchar(2048)` | yes | |
 | `progress_percent` | `smallint` | yes | 0–100. Card progress bar. |
 | `visual_svg` | `text` | yes | Sanitized inline SVG, the card and modal's decorative visual (U-5). Same `IconSvg` value object as `social_links.icon_svg`; its whitelist additionally accepts a `class` attribute naming one of four predefined animations. |
-| `image_url` | `varchar(2048)` | yes | Screenshot, shown instead of `visual_svg`. An image path on this site or an `https` URL (`ImageUrl`). Best at 4:3. |
-| `hover_image_url` | `varchar(2048)` | yes | Second screenshot. The card reveals it under the pointer; the project page shows both. Unused without `image_url`. |
+| `image_urls` | `text[]` | no | Screenshots in order, shown instead of `visual_svg`. Default empty, ≤ 8, no repeats. Each is an image path on this site or an `https` URL (`ImageUrl`), best at 4:3. The first is the cover. The second replaces it under the pointer, or on a touch screen when the card reaches the center. The project page shows all. |
 | `started_on` | `date` | yes | |
 | `ended_on` | `date` | yes | Null = in progress |
 | `is_featured` | `boolean` | no | Shown on the home page |
@@ -266,6 +265,7 @@ Indexes and constraints:
 - `ck_projects__category`: `category IS NULL OR is_localized(category, 40)`
 - `ck_projects__description`: `description IS NULL OR is_localized(description, 8000)`
 - `ck_projects__tags`: `tags IS NULL OR is_localized_array(tags, 60, 8)`
+- `ck_projects__image_urls`: `cardinality(image_urls) <= 8`
 
 `description` opens on a lead paragraph, then a blank line, then the bullets.
 That lead paragraph has no inline markup: no `**bold**`, no backticks, no
@@ -287,7 +287,7 @@ Reusing `IconSvg` rather than introducing a second sanitizer keeps the one
 security boundary (NFR-07) responsible for every piece of markup this database
 ever renders as-is.
 
-**Why `image_url` is an address and not a file.** The site has no file storage.
+**Why `image_urls` holds addresses and not files.** The site has no file storage.
 Images that ship with the site live in `apps/web/public/projects/` and are
 stored as a path, so they work on every host. An `https` URL lets the author
 change an image without a deployment. SVG files are refused: markup enters only

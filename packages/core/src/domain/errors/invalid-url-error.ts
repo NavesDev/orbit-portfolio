@@ -6,6 +6,9 @@ export const URL_VIOLATIONS = {
   OVER_BUDGET: 'over-budget',
   NOT_ABSOLUTE: 'not-absolute',
   SCHEME_NOT_ALLOWED: 'scheme-not-allowed',
+  NOT_A_LIST: 'not-a-list',
+  TOO_MANY: 'too-many',
+  REPEATED: 'repeated',
 } as const;
 
 export type UrlViolation = (typeof URL_VIOLATIONS)[keyof typeof URL_VIOLATIONS];

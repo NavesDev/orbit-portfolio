@@ -13,8 +13,7 @@ const DETAIL: ProjectDetailView = {
   tags: ['Next.js', 'PostgreSQL'],
   progressPercent: 100,
   visualSvg: null,
-  imageUrl: null,
-  hoverImageUrl: null,
+  imageUrls: [],
   description: '**Bold** text and:\n\n- A first point\n- A second point',
   repoUrl: 'https://github.com/NavesDev/orbit-portfolio',
   liveUrl: null,
@@ -70,19 +69,5 @@ describe('ProjectDetail', () => {
     expect(
       screen.queryByRole('link', { name: getContent('en-US').projects.repoCta }),
     ).not.toBeInTheDocument();
-  });
-
-  it('shows both screenshots, since a touch screen cannot reveal the second on the card', () => {
-    render(
-      <ProjectDetail
-        detail={{ ...DETAIL, imageUrl: '/projects/a.webp', hoverImageUrl: '/projects/b.webp' }}
-        content={getContent('en-US').projects}
-      />,
-    );
-
-    expect(screen.getAllByRole('img').map((image) => image.getAttribute('src'))).toEqual([
-      '/projects/a.webp',
-      '/projects/b.webp',
-    ]);
   });
 });

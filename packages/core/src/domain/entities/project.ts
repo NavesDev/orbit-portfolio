@@ -21,10 +21,8 @@ export interface ProjectProperties extends EntityProperties {
   readonly period: DateRange;
   /** U-5 — the decorative visual, sanitized the same way `SocialLink.iconSvg` is. */
   readonly visualSvg: IconSvg | null;
-  /** A screenshot. Shown instead of `visualSvg` when present. */
-  readonly imageUrl: ImageUrl | null;
-  /** A second screenshot, which the card reveals under the pointer. Unused without `imageUrl`. */
-  readonly hoverImageUrl: ImageUrl | null;
+  /** Screenshots, shown instead of `visualSvg`. The first is the cover, the second its hover. */
+  readonly imageUrls: readonly ImageUrl[];
   readonly isFeatured: boolean;
   readonly isPublished: boolean;
   readonly sortOrder: number;
@@ -98,12 +96,8 @@ export class Project extends Entity<ProjectProperties> {
     return this.properties.visualSvg;
   }
 
-  get imageUrl(): ImageUrl | null {
-    return this.properties.imageUrl;
-  }
-
-  get hoverImageUrl(): ImageUrl | null {
-    return this.properties.hoverImageUrl;
+  get imageUrls(): readonly ImageUrl[] {
+    return this.properties.imageUrls;
   }
 
   get isFeatured(): boolean {

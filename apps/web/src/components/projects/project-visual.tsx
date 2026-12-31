@@ -4,33 +4,34 @@ import type { SiteContent } from '../../content/types';
 import styles from './project-visual.module.css';
 
 /**
- * What a project looks like: its screenshot, or its drawing when it has none.
+ * What a project looks like on its card: its screenshots, or its drawing when
+ * it has none.
  *
  * The drawing is decoration and hidden from assistive technology. The
  * screenshot is content, so it is named. A plain `<img>` because the address
  * may be on any host, which `next/image` would need listed in advance.
  *
- * `hoverImageUrl` is laid over the cover and revealed by a pointer or by
- * keyboard focus in the card. It is unnamed, since it repeats the cover's
- * subject, and lazy, so a touch screen that never reveals it never loads it.
+ * The second screenshot is laid over the cover. A pointer over it reveals it,
+ * and so does keyboard focus in the card or, on a touch screen, the card
+ * reaching the center. It is unnamed, since it repeats the cover's subject.
  */
 export function ProjectVisual({
   project,
   content,
   className,
-  hoverImageUrl = null,
 }: {
-  readonly project: Pick<ProjectCardView, 'title' | 'imageUrl' | 'visualSvg'>;
+  readonly project: Pick<ProjectCardView, 'title' | 'imageUrls' | 'visualSvg'>;
   readonly content: SiteContent['projects'];
   readonly className: string | undefined;
-  readonly hoverImageUrl?: string | null;
 }) {
-  if (project.imageUrl !== null) {
+  const [cover, second] = project.imageUrls;
+
+  if (cover !== undefined) {
     return (
       <div className={className}>
-        <img src={project.imageUrl} alt={`${content.screenshotLabel}: ${project.title}`} decoding="async" />
-        {hoverImageUrl === null ? null : (
-          <img className={styles.hover} src={hoverImageUrl} alt="" loading="lazy" decoding="async" />
+        <img src={cover} alt={`${content.screenshotLabel}: ${project.title}`} decoding="async" />
+        {second === undefined ? null : (
+          <img className={styles.hover} src={second} alt="" loading="lazy" decoding="async" />
         )}
       </div>
     );

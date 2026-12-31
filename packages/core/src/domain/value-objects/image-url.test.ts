@@ -26,4 +26,20 @@ describe('ImageUrl', () => {
   ])('rejects %s', (_, value) => {
     expect(() => ImageUrl.create(value)).toThrow(InvalidUrlError);
   });
+
+  it('keeps the order of a list', () => {
+    const urls = ['/b.webp', '/a.webp'];
+
+    expect(ImageUrl.createList(urls).map(String)).toEqual(urls);
+    expect(ImageUrl.createList([])).toEqual([]);
+  });
+
+  it.each([
+    ['something that is not a list', '/a.webp'],
+    ['a repeated image', ['/a.webp', ' /a.webp ']],
+    ['an invalid image', ['/a.webp', '/b.svg']],
+    ['more than eight', Array.from({ length: 9 }, (_, index) => `/${index}.webp`)],
+  ])('rejects a list with %s', (_, values) => {
+    expect(() => ImageUrl.createList(values)).toThrow(InvalidUrlError);
+  });
 });
