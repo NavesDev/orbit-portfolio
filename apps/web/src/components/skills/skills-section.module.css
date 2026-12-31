@@ -297,6 +297,14 @@
   .center {
     font-size: 5vw;
   }
+
+  .word {
+    max-width: 20vw;
+    font-size: calc(11px + 5px * var(--emphasis));
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,7 +28,7 @@ export function SkillsMap({
   const [active, setActive] = useState<SkillCategory | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [opened, setOpened] = useState<SkillView | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<{ button: HTMLButtonElement; byPointer: boolean } | null>(null);
   const orbit = useMemo(
     () =>
       buildOrbit(
@@ -42,8 +42,8 @@ export function SkillsMap({
     skills.some((skill) => skill.category === category),
   );
 
-  const open = (skill: SkillView, trigger: HTMLButtonElement) => {
-    triggerRef.current = trigger;
+  const open = (skill: SkillView, button: HTMLButtonElement, byPointer: boolean) => {
+    triggerRef.current = { button, byPointer };
     setOpened(skill);
   };
 
@@ -94,7 +94,11 @@ export function SkillsMap({
           locale={locale}
           onClose={() => {
             setOpened(null);
-            triggerRef.current?.focus();
+
+            const trigger = triggerRef.current;
+
+            trigger?.button.toggleAttribute('data-returned', trigger.byPointer);
+            trigger?.button.focus();
           }}
         />
       )}

@@ -1,5 +1,5 @@
 import type { SkillCategory, SkillView } from '@portfolio/core';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -107,6 +107,59 @@ describe('SkillsSection', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getAllByText('Java')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Java' })).toBeInTheDocument();
+  });
+
+  describe('while it turns', () => {
+    let now = 0;
+
+    /** Runs the frame the orbit is waiting for, and says whether `button` moved. */
+    const moves = (button: HTMLElement) => {
+      const before = button.style.translate;
+      const frame = vi.mocked(requestAnimationFrame).mock.lastCall?.[0];
+
+      frame?.((now += 16));
+      vi.mocked(requestAnimationFrame).mock.lastCall?.[0]((now += 16));
+
+      return button.style.translate !== before;
+    };
+
+    const java = async () => {
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400);
+      renderSection();
+
+      return screen.findByRole('button', { name: 'Java' });
+    };
+
+    it('waits for a skill reached by keyboard', async () => {
+      const button = await java();
+
+      expect(moves(button)).toBe(true);
+
+      act(() => button.focus());
+
+      expect(moves(button)).toBe(false);
+
+      act(() => button.blur());
+
+      expect(moves(button)).toBe(true);
+    });
+
+    it.each([
+      ['turns again after a dialog the pointer opened', (b: HTMLElement) => userEvent.click(b), true],
+      ['still waits after a dialog the keyboard opened', () => userEvent.keyboard('{Enter}'), false],
+    ])('%s', async (_, open, expected) => {
+      const button = await java();
+
+      act(() => button.focus());
+      await open(button);
+      await userEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: content.closeModal }),
+      );
+
+      expect(button).toHaveFocus();
+      expect(moves(button)).toBe(expected);
+    });
   });
 
   it('can be paused, and leaves no loop behind', async () => {
