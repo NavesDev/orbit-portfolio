@@ -13,13 +13,27 @@ UPDATE skills
    SET image_url = logos.url,
        updated_at = now()
   FROM (VALUES
+         ('HTML', '/skills/html.png'),
+         ('CSS', '/skills/css.png'),
+         ('JavaScript', '/skills/javascript.png'),
          ('TypeScript', '/skills/typescript.png'),
+         ('React', '/skills/react.png'),
+         ('Next.js', '/skills/next-js.png'),
+         ('Java', '/skills/java.png'),
+         ('Hibernate', '/skills/hibernate.png'),
+         ('Ruby on Rails', '/skills/ruby-on-rails.png'),
+         ('Python', '/skills/python.png'),
          ('Node.js', '/skills/node-js.png'),
          ('SQL', '/skills/sql.png'),
+         ('PostgreSQL', '/skills/postgresql.png'),
+         ('Groovy', '/skills/groovy.png'),
          ('Git', '/skills/git.png'),
          ('GitLab', '/skills/gitlab.png'),
          ('CI/CD', '/skills/ci-cd.png'),
+         ('JUnit', '/skills/junit.png'),
          ('TDD', '/skills/tdd.png'),
+         ('Selenium', '/skills/selenium.png'),
+         ('Claude Code', '/skills/claude-code.png'),
          ('Docker', '/skills/docker.png'),
          ('Vercel', '/skills/vercel.png')
        ) AS logos (name, url)
