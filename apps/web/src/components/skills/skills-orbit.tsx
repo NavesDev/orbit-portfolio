@@ -1,19 +1,19 @@
 'use client';
 
 import type { SkillCategory, SkillView } from '@portfolio/core';
-import { useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 
 import * as ORBIT_CONSTANTS from '../../lib/skills/constants/orbit';
-import { type Orbit, positionOf, ringRadii } from '../../lib/skills/orbit';
-import * as SKILLS_CONSTANTS from './constants/skills';
+import { emphasisOf, type Orbit, positionOf, ringShare } from '../../lib/skills/orbit';
+import { SkillLogo } from './skill-logo';
 import styles from './skills-section.module.css';
 
 /**
- * The rings and what turns on them (FR-19, FR-20).
+ * The rings and the logos that turn on them (FR-19, FR-20).
  *
- * The rings are drawn on a canvas and each skill is a real button moved over
- * it, so a pointer, a finger and a keyboard all reach it without hit testing.
- * On a narrow screen the canvas draws dots in place of the buttons.
+ * Each skill is a real button, so a pointer, a finger and a keyboard all reach
+ * it. The stylesheet makes a skill larger and brighter the closer its ring is
+ * to the center, through `--emphasis`, and shows its name on hover and focus.
  *
  * The loop stops while the orbit is off screen, and waits while a skill is
  * hovered or has keyboard focus: nobody should have to chase a button.
@@ -22,99 +22,46 @@ export function SkillsOrbit({
   orbit,
   active,
   center,
-  isNarrow,
   isMoving,
   onOpen,
 }: {
   readonly orbit: Orbit;
   readonly active: SkillCategory | null;
   readonly center: string;
-  readonly isNarrow: boolean;
   readonly isMoving: boolean;
   readonly onOpen: (skill: SkillView, trigger: HTMLButtonElement) => void;
 }) {
   const skyRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const buttonsRef = useRef(new Map<string, HTMLButtonElement>());
   const elapsedRef = useRef(0);
 
   useEffect(() => {
     const sky = skyRef.current;
-    const canvas = canvasRef.current;
 
-    if (sky === null || canvas === null) {
+    if (sky === null) {
       return;
     }
 
-    const context = canvas.getContext('2d');
-    const palette = getComputedStyle(sky);
-    const color = (name: string) => palette.getPropertyValue(name).trim();
-    const colors = { line: color('--line-strong'), dot: color('--ink-faint'), active: color('--blue') };
-    const edge = isNarrow ? ORBIT_CONSTANTS.EDGE_NARROW : ORBIT_CONSTANTS.EDGE;
-    let size = { width: 0, height: 0 };
+    const rings = [...sky.querySelectorAll<HTMLElement>('[data-ring]')];
+    const buttons = [...sky.querySelectorAll('button')];
+    let radii: { x: number; y: number }[] = [];
     let frame: number | null = null;
     let last: number | null = null;
 
     const paint = () => {
-      const radii = Array.from({ length: orbit.ringCount }, (_, ring) =>
-        ringRadii(ring, orbit.ringCount, size, edge),
-      );
+      orbit.skills.forEach(({ ring, angle }, index) => {
+        const button = buttons[index];
+        const size = radii[ring];
 
-      context?.clearRect(0, 0, size.width, size.height);
+        if (button !== undefined && size !== undefined) {
+          const { x, y } = positionOf(angle, size, elapsedRef.current);
 
-      for (const { x, y } of radii) {
-        context?.beginPath();
-        context?.ellipse(size.width / 2, size.height / 2, x, y, 0, 0, ORBIT_CONSTANTS.FULL_TURN);
-        context?.stroke();
-      }
-
-      for (const item of orbit.skills) {
-        const ring = radii[item.ring];
-
-        if (ring === undefined) {
-          continue;
+          button.style.translate = `calc(${x}px - 50%) calc(${y}px - 50%)`;
         }
-
-        const { x, y, nearness } = positionOf(item.angle, ring, size, elapsedRef.current);
-        const isActive = item.skill.category === active;
-        const button = buttonsRef.current.get(item.skill.name);
-
-        if (button !== undefined) {
-          const { FAR_SCALE, FAR_OPACITY } = ORBIT_CONSTANTS;
-          const isFull = isActive || active !== null;
-
-          button.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${FAR_SCALE + nearness * (1 - FAR_SCALE)})`;
-          button.style.opacity = String(isFull ? 1 : FAR_OPACITY + nearness * (1 - FAR_OPACITY));
-          button.style.zIndex = String(Math.round(nearness * 10) + (isActive ? 11 : 0));
-        } else if (context !== null) {
-          context.beginPath();
-          context.arc(
-            x,
-            y,
-            isActive ? ORBIT_CONSTANTS.DOT_RADIUS_ACTIVE : ORBIT_CONSTANTS.DOT_RADIUS,
-            0,
-            ORBIT_CONSTANTS.FULL_TURN,
-          );
-          context.fillStyle = isActive ? colors.active : colors.dot;
-          context.fill();
-        }
-      }
+      });
     };
 
-    const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, SKILLS_CONSTANTS.MAX_PIXEL_RATIO);
-
-      size = { width: sky.clientWidth, height: sky.clientHeight };
-      canvas.width = size.width * ratio;
-      canvas.height = size.height * ratio;
-
-      // Resizing a canvas resets its context.
-      if (context !== null) {
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        context.strokeStyle = colors.line;
-        context.lineWidth = ORBIT_CONSTANTS.LINE_WIDTH;
-      }
-
+    const measure = () => {
+      radii = rings.map((ring) => ({ x: ring.offsetWidth / 2, y: ring.offsetHeight / 2 }));
       paint();
     };
 
@@ -142,66 +89,71 @@ export function SkillsOrbit({
       }
     };
 
-    resize();
-    window.addEventListener('resize', resize);
+    measure();
+    window.addEventListener('resize', measure);
 
-    if (typeof IntersectionObserver === 'undefined') {
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver((entries) => {
+            if (entries.at(-1)?.isIntersecting === true) {
+              start();
+            } else {
+              stop();
+            }
+          });
+
+    if (observer === null) {
       start();
-
-      return () => {
-        stop();
-        window.removeEventListener('resize', resize);
-      };
+    } else {
+      observer.observe(sky);
     }
-
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.at(-1)?.isIntersecting === true) {
-        start();
-      } else {
-        stop();
-      }
-    });
-
-    observer.observe(sky);
 
     return () => {
       stop();
-      observer.disconnect();
-      window.removeEventListener('resize', resize);
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
     };
-  }, [orbit, active, isNarrow, isMoving]);
+  }, [orbit, isMoving]);
 
   return (
     <div ref={skyRef} className={styles.sky}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
+      {Array.from({ length: orbit.ringCount }, (_, ring) => (
+        <span
+          key={ring}
+          data-ring
+          className={styles.ring}
+          style={{ '--share': ringShare(ring, orbit.ringCount) } as CSSProperties}
+        />
+      ))}
+
       <p className={styles.center} aria-hidden="true">
         {center}
       </p>
 
-      {isNarrow
-        ? null
-        : orbit.skills.map(({ skill }) => (
-            <button
-              key={skill.name}
-              ref={(button) => {
-                if (button !== null) {
-                  buttonsRef.current.set(skill.name, button);
-                }
-
-                return () => {
-                  buttonsRef.current.delete(skill.name);
-                };
-              }}
-              type="button"
-              className={styles.skill}
-              disabled={active !== null && skill.category !== active}
-              onClick={(event) => {
-                onOpen(skill, event.currentTarget);
-              }}
-            >
-              {skill.name}
-            </button>
-          ))}
+      {orbit.skills.map(({ skill, ring }) => (
+        <button
+          key={skill.name}
+          type="button"
+          className={styles.skill}
+          style={{ '--emphasis': emphasisOf(ring, orbit.ringCount) } as CSSProperties}
+          disabled={active !== null && skill.category !== active}
+          onClick={(event) => {
+            onOpen(skill, event.currentTarget);
+          }}
+        >
+          <SkillLogo
+            skill={skill}
+            className={styles.logo}
+            fallback={
+              <span className={styles.word} aria-hidden="true">
+                {skill.name}
+              </span>
+            }
+          />
+          <span className={styles.name}>{skill.name}</span>
+        </button>
+      ))}
     </div>
   );
 }

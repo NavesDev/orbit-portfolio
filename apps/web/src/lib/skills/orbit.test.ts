@@ -2,11 +2,12 @@ import type { SkillView } from '@portfolio/core';
 import { describe, expect, it } from 'vitest';
 
 import * as ORBIT_CONSTANTS from './constants/orbit';
-import { buildOrbit, positionOf, ringRadii } from './orbit';
+import { buildOrbit, emphasisOf, positionOf, ringShare } from './orbit';
 
 const used = (name: string, times: number): SkillView => ({
   name,
   category: 'backend',
+  imageUrl: null,
   usages: Array.from({ length: times }, () => ({
     title: 'Navi',
     projectSlug: 'navi',
@@ -53,21 +54,21 @@ describe('buildOrbit', () => {
 });
 
 describe('the geometry', () => {
-  const size = { width: 1000, height: 500 };
-  const edge = { x: 50, y: 25 };
+  it('makes rings grow, and stand out less, from the center to the edge', () => {
+    expect([0, 1, 2].map((ring) => emphasisOf(ring, 3))).toEqual([1, 0.5, 0]);
+    expect(ringShare(0, 3)).toBe(ORBIT_CONSTANTS.INNER_RADIUS_RATIO);
+    expect(ringShare(1, 3)).toBeCloseTo(0.65);
+    expect(ringShare(2, 3)).toBe(1);
+  });
 
-  it('grows the rings from the center to the edge', () => {
-    const widths = [0, 1, 2].map((ring) => ringRadii(ring, 3, size, edge).x);
-
-    expect(widths).toEqual([...widths].sort((a, b) => a - b));
-    expect(widths.at(-1)).toBe(450);
+  it('uses the whole space, and stands out, when there is one ring', () => {
+    expect([emphasisOf(0, 1), ringShare(0, 1)]).toEqual([1, 1]);
   });
 
   it('moves a skill along its ring as time passes', () => {
     const radii = { x: 100, y: 50 };
-    const start = positionOf(0, radii, size, 0);
 
-    expect(start).toEqual({ x: 600, y: 250, nearness: 0.5 });
-    expect(positionOf(0, radii, size, 1000).y).toBeGreaterThan(start.y);
+    expect(positionOf(0, radii, 0)).toEqual({ x: 100, y: 0 });
+    expect(positionOf(0, radii, 1000).y).toBeGreaterThan(0);
   });
 });

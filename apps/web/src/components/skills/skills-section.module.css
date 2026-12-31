@@ -56,9 +56,7 @@
 }
 
 .filter,
-.pause,
-.listed,
-.skill {
+.pause {
   border: 0.5px solid var(--line-strong);
   border-radius: 24px;
   background: var(--bg);
@@ -80,8 +78,7 @@
   color: var(--bg);
 }
 
-.filter:not([aria-pressed='true']):hover,
-.listed:hover {
+.filter:not([aria-pressed='true']):hover {
   border-color: var(--blue-line);
   color: var(--blue);
 }
@@ -98,81 +95,144 @@
   color: var(--blue);
 }
 
+/* A logo goes from `--outer` on the edge to `--inner` next to the center. */
 .sky {
+  --inner: 58px;
+  --outer: 34px;
   position: relative;
-  /* Its own stacking order, so no label rises above the nav. */
+  /* Its own stacking order, so no logo rises above the nav. */
   isolation: isolate;
   max-width: 1180px;
-  height: 560px;
-  margin: 20px auto 0;
+  height: 600px;
+  margin: 28px auto 0;
 }
 
-.canvas {
+.ring {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 50%;
+  left: 50%;
+  width: calc((100% - var(--outer) - 4px) * var(--share));
+  height: calc((100% - var(--outer) - 4px) * var(--share));
+  translate: -50% -50%;
+  border: 0.5px solid var(--line-strong);
+  border-radius: 50%;
 }
 
 .center {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   font-family: var(--font-serif), serif;
   font-style: italic;
   font-size: 26px;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-align: center;
 }
 
 .skill {
+  --size: calc(var(--outer) + (var(--inner) - var(--outer)) * var(--emphasis));
   position: absolute;
-  top: 0;
-  left: 0;
-  padding: 9px 14px;
-  white-space: nowrap;
-  transition:
-    background-color 0.2s,
-    color 0.2s,
-    border-color 0.2s;
-}
-
-.skill:hover,
-.skill:focus-visible {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
-}
-
-/* Another category's skill, reduced to a dot on its ring. */
-.skill:disabled {
-  width: 9px;
-  height: 9px;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  min-width: var(--size);
+  height: var(--size);
   padding: 0;
   border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  opacity: calc(0.6 + 0.4 * var(--emphasis));
+  transition: opacity 0.25s;
+}
+
+/* A glow behind the logo, stronger toward the center. */
+.skill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -45%;
   border-radius: 50%;
-  background: var(--ink-faint);
-  font-size: 0;
+  background: radial-gradient(closest-side, var(--blue-line), transparent);
+  opacity: calc(0.75 * var(--emphasis));
+  pointer-events: none;
+}
+
+.logo {
+  width: var(--size);
+  height: var(--size);
+  object-fit: contain;
+  transition: scale 0.25s;
+}
+
+/* Stands in for a missing logo. */
+.word {
+  font-size: calc(12px + 6px * var(--emphasis));
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.name {
+  position: absolute;
+  top: calc(100% + 8px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.word + .name {
+  display: none;
+}
+
+.skill:focus-visible {
+  z-index: 1;
+  opacity: 1;
+}
+
+.skill:focus-visible .name {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .skill:not(:disabled):hover {
+    z-index: 1;
+    opacity: 1;
+  }
+
+  .skill:not(:disabled):hover .name {
+    opacity: 1;
+  }
+
+  .skill:not(:disabled):hover .logo {
+    scale: 1.12;
+  }
+}
+
+/* Another category's skill stays on its ring, out of the way. */
+.skill:disabled {
+  opacity: 0.12;
+  filter: grayscale(1);
   cursor: default;
 }
 
-.list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-  list-style: none;
-}
-
-.listed {
-  min-height: 44px;
-  padding: 0 16px;
-  font-size: 14px;
+.skill:disabled::before {
+  opacity: 0;
 }
 
 .ghostRing {
   position: absolute;
-  inset: 24px 66px;
+  inset: 19px;
   border: 0.5px solid var(--line-strong);
   border-radius: 50%;
 }
@@ -183,22 +243,6 @@
 
 .ghostRing:nth-child(3) {
   scale: 0.3;
-}
-
-@media (max-width: 900px) {
-  .sky {
-    width: min(100%, 420px);
-    height: auto;
-    aspect-ratio: 1;
-  }
-
-  .center {
-    font-size: 15px;
-  }
-
-  .ghostRing {
-    inset: 10px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -223,5 +267,25 @@
 
   .pause {
     margin-left: auto;
+  }
+
+  .sky {
+    --inner: 38px;
+    --outer: 24px;
+    height: 500px;
+  }
+
+  /* One word a line, so it fits inside the first ring. */
+  .center {
+    width: min-content;
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill,
+  .logo,
+  .name {
+    transition: none;
   }
 }

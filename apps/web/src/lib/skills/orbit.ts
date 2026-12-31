@@ -2,11 +2,6 @@ import type { SkillView } from '@portfolio/core';
 
 import * as ORBIT_CONSTANTS from './constants/orbit';
 
-export interface OrbitSize {
-  readonly width: number;
-  readonly height: number;
-}
-
 export interface OrbitingSkill {
   readonly skill: SkillView;
   /** 0 is the innermost ring. */
@@ -51,33 +46,25 @@ export function buildOrbit(skills: readonly SkillView[]): Orbit {
   };
 }
 
-export function ringRadii(
-  ring: number,
-  ringCount: number,
-  size: OrbitSize,
-  edge: { readonly x: number; readonly y: number },
-): { readonly x: number; readonly y: number } {
-  const inner = ORBIT_CONSTANTS.INNER_RADIUS_RATIO;
-  const share = ringCount === 1 ? 1 : inner + ((1 - inner) * ring) / (ringCount - 1);
-
-  return {
-    x: Math.max(0, size.width / 2 - edge.x) * share,
-    y: Math.max(0, size.height / 2 - edge.y) * share,
-  };
+/** How much a ring stands out: 1 at the center, 0 at the edge. */
+export function emphasisOf(ring: number, ringCount: number): number {
+  return ringCount <= 1 ? 1 : 1 - ring / (ringCount - 1);
 }
 
-/** Where a skill is after `elapsedMs`, and how near the viewer: 0 at the back, 1 in front. */
+/** The size of a ring, as a share of the outermost one. */
+export function ringShare(ring: number, ringCount: number): number {
+  const inner = ORBIT_CONSTANTS.INNER_RADIUS_RATIO;
+
+  return ringCount <= 1 ? 1 : inner + ((1 - inner) * ring) / (ringCount - 1);
+}
+
+/** Where a skill is after `elapsedMs`, measured from the center. */
 export function positionOf(
   angle: number,
   radii: { readonly x: number; readonly y: number },
-  size: OrbitSize,
   elapsedMs: number,
-): { readonly x: number; readonly y: number; readonly nearness: number } {
+): { readonly x: number; readonly y: number } {
   const turned = angle + elapsedMs * ORBIT_CONSTANTS.SPEED;
 
-  return {
-    x: size.width / 2 + Math.cos(turned) * radii.x,
-    y: size.height / 2 + Math.sin(turned) * radii.y,
-    nearness: (Math.sin(turned) + 1) / 2,
-  };
+  return { x: Math.cos(turned) * radii.x, y: Math.sin(turned) * radii.y };
 }

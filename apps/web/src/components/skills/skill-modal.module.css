@@ -29,9 +29,18 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   font-size: 24px;
   font-weight: 500;
   line-height: 1.25;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
 }
 
 .usages {

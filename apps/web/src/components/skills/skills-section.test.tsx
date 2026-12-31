@@ -1,9 +1,9 @@
 import type { SkillCategory, SkillView } from '@portfolio/core';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { NARROW_SCREEN_QUERY, REDUCED_MOTION_QUERY } from '../../constants/media-queries';
+import { REDUCED_MOTION_QUERY } from '../../constants/media-queries';
 import { getContent } from '../../content/index';
 import { stubApi } from '../../lib/api/__tests__/stub-api';
 import { SkillsSection } from './skills-section';
@@ -13,6 +13,7 @@ const { skills: content, loading } = getContent('pt-BR');
 const skill = (name: string, category: SkillCategory): SkillView => ({
   name,
   category,
+  imageUrl: null,
   usages: [
     { title: 'Recurve', projectSlug: 'recurve', organization: null, note: 'Servidor em camadas.' },
     { title: 'Estagiário', projectSlug: null, organization: 'Sea Tecnologia', note: null },
@@ -93,17 +94,19 @@ describe('SkillsSection', () => {
     expect(filter('Java')).toBeEnabled();
   });
 
-  it('lists one category at a time on a narrow screen', async () => {
-    matching(NARROW_SCREEN_QUERY);
-    renderSection();
+  it('shows the name in place of a logo that does not load', async () => {
+    const { container } = renderSection([{ ...skill('Java', 'backend'), imageUrl: '/skills/java.png' }]);
+    await screen.findByRole('button', { name: 'Java' });
+    const logo = container.querySelector('img');
 
-    expect(await screen.findByRole('button', { name: 'Java' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'React' })).not.toBeInTheDocument();
+    expect(logo).toHaveAttribute('src', '/skills/java.png');
+    expect(screen.getAllByText('Java')).toHaveLength(1);
 
-    await userEvent.click(filter(content.categoryLabels.frontend));
+    fireEvent.error(logo!);
 
-    expect(filter('React')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Java' })).not.toBeInTheDocument();
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getAllByText('Java')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Java' })).toBeInTheDocument();
   });
 
   it('can be paused, and leaves no loop behind', async () => {

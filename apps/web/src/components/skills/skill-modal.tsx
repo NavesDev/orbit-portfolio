@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 import type { SiteContent } from '../../content/types';
+import { SkillLogo } from './skill-logo';
 import styles from './skill-modal.module.css';
 
 /**
@@ -32,7 +33,10 @@ export function SkillModal({
   return (
     <dialog ref={dialogRef} className={styles.dialog} onClose={onClose} aria-label={skill.name}>
       <div className={styles.header}>
-        <h2 className={styles.title}>{skill.name}</h2>
+        <h2 className={styles.title}>
+          <SkillLogo skill={skill} className={styles.logo} />
+          {skill.name}
+        </h2>
         <button
           type="button"
           className={styles.close}
