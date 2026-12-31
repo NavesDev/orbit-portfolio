@@ -171,12 +171,13 @@ export type {
 } from './application/ports/content-repository.ts';
 export type { IdGenerator } from './application/ports/id-generator.ts';
 export type { SkillRepository } from './application/ports/skill-repository.ts';
+export type { SkillUsage } from './application/read-models/skill-usage.ts';
 export type { SkillLink } from './application/read-models/skill-link.ts';
 export { ManageContent } from './application/use-cases/content/manage-content.ts';
 export { ManageProjects } from './application/use-cases/content/manage-projects.ts';
 export { ManageSkills } from './application/use-cases/content/manage-skills.ts';
 export { ManageSocialLinks } from './application/use-cases/content/manage-social-links.ts';
 export { ManageTimeline } from './application/use-cases/content/manage-timeline.ts';
-export type { SkillView } from './application/dto/skill-view.ts';
+export type { SkillUsageView, SkillView } from './application/dto/skill-view.ts';
 export { ListProjects, type ListProjectsOutput } from './application/use-cases/projects/list-projects.ts';
 export { ListSkills, type ListSkillsOutput } from './application/use-cases/skills/list-skills.ts';

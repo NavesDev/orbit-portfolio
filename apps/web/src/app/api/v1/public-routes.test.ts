@@ -34,6 +34,12 @@ describe('the public API', () => {
     expect(vi.mocked(content.listProjects).mock.calls).toEqual([['en-US'], ['pt-BR']]);
   });
 
+  it('lists skills in the language asked for', async () => {
+    await getSkills(request('skills?locale=pt-BR'));
+
+    expect(content.listSkills).toHaveBeenCalledWith('pt-BR');
+  });
+
   it('reads the featured list only when asked', async () => {
     await getProjects(request('projects?featured=true'));
 
@@ -81,7 +87,7 @@ describe('the public API', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.mocked(content.listSkills).mockRejectedValue(new Error('connect ECONNREFUSED db.internal'));
 
-    const response = await getSkills();
+    const response = await getSkills(request('skills'));
 
     expect(response.status).toBe(500);
     expect(await response.text()).not.toContain('db.internal');

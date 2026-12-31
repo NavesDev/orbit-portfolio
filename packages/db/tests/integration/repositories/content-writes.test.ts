@@ -209,13 +209,37 @@ describe('writing content', () => {
     await skill('Unused');
     const { id } = await timeline().create({ ...ENTRY, skills: [{ skillId, usageNote: null }] });
     const inPublishedUse = async () =>
-      (await new PostgresSkillRepository(pool()).listInPublishedUse()).map((row) => row.name);
+      (await new PostgresSkillRepository(pool()).listPublishedUsage()).map((row) => row.skill.name);
 
     expect(await inPublishedUse()).toEqual([]);
 
     await timeline().update(id, { isPublished: true });
 
     expect(await inPublishedUse()).toEqual(['SQL']);
+  });
+
+  it('lists where a skill is used across both tables, projects first (FR-18)', async () => {
+    const skillId = await skill('SQL');
+    const usageNote = { 'en-US': 'Queries.' };
+    const entry = await timeline().create({ ...ENTRY, skills: [{ skillId, usageNote: null }] });
+    const project = await projects().create({ ...PROJECT, skills: [{ skillId, usageNote }] });
+
+    await timeline().update(entry.id, { isPublished: true });
+    await projects().update(project.id, { isPublished: true });
+
+    const usages = await new PostgresSkillRepository(pool()).listPublishedUsage();
+
+    expect(
+      usages.map((usage) => [
+        usage.skill.name,
+        usage.projectSlug,
+        usage.organization,
+        usage.usageNote?.resolve('en-US') ?? null,
+      ]),
+    ).toEqual([
+      ['SQL', PROJECT.slug, null, 'Queries.'],
+      ['SQL', null, ENTRY.organization, null],
+    ]);
   });
 
   it('creates, publishes and deletes a social link', async () => {

@@ -1,6 +1,8 @@
 import type {
   GetTimelineOutput,
   ListFeaturedProjectsOutput,
+  ListProjectsOutput,
+  ListSkillsOutput,
   ListSocialLinksOutput,
   Locale,
   ProjectDetailView,
@@ -19,6 +21,14 @@ export interface Endpoint<Output> {
 
 export function featuredProjects(locale: Locale): Endpoint<ListFeaturedProjectsOutput> {
   return { path: `/api/v1/projects?locale=${locale}&featured=true` };
+}
+
+export function allProjects(locale: Locale): Endpoint<ListProjectsOutput> {
+  return { path: `/api/v1/projects?locale=${locale}` };
+}
+
+export function skillsInUse(locale: Locale): Endpoint<ListSkillsOutput> {
+  return { path: `/api/v1/skills?locale=${locale}` };
 }
 
 export function projectDetail(locale: Locale, slug: string): Endpoint<ProjectDetailView> {

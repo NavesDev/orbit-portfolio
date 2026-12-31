@@ -51,8 +51,8 @@ export const getTimeline = cached(
     new GetTimeline(new PostgresTimelineRepository(getPool())).execute(locale, { limit, offset }),
 );
 
-export const listSkills = cached('skills', 'list', () =>
-  new ListSkills(new PostgresSkillRepository(getPool())).execute(),
+export const listSkills = cached('skills', 'list', (locale: Locale) =>
+  new ListSkills(new PostgresSkillRepository(getPool())).execute(locale),
 );
 
 export const listSocialLinks = cached('social-links', 'list', () =>

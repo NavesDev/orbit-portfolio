@@ -15,7 +15,7 @@ export const TAGS = {
  * migration writes content: entries outlive a deployment, so the old shape or
  * the old content would still be served.
  */
-export const SHAPE_VERSION = '4';
+export const SHAPE_VERSION = '5';
 
 /** An upper limit, for a row edited by SQL. A write expires the cache at once (NFR-01). */
 export const MAX_AGE_SECONDS = 3600;
