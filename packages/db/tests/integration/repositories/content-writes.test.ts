@@ -126,6 +126,7 @@ describe('writing content', () => {
     });
 
     expect((await skills().get(id)).imageUrl).toBe('/skills/docker.png');
+    expect((await skills().update(id, { sortOrder: 3 })).imageUrl).toBe('/skills/docker.png');
     expect((await skills().update(id, { imageUrl: null })).imageUrl).toBeNull();
     expect((await skills().get(id)).imageUrl).toBeNull();
   });
