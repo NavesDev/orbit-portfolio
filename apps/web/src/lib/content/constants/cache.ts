@@ -11,10 +11,11 @@ export const TAGS = {
 } as const;
 
 /**
- * Part of every cache key. Raise it when a cached view changes shape: entries
- * outlive a deployment, and the new code must not read the old shape.
+ * Part of every cache key. Raise it when a cached view changes shape, or when a
+ * migration writes content: entries outlive a deployment, so the old shape or
+ * the old content would still be served.
  */
-export const SHAPE_VERSION = '3';
+export const SHAPE_VERSION = '4';
 
 /** An upper limit, for a row edited by SQL. A write expires the cache at once (NFR-01). */
 export const MAX_AGE_SECONDS = 3600;
