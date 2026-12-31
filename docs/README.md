@@ -19,6 +19,7 @@ requirement wins — see
 | [roadmap.md](roadmap.md) | Phases, deliverables, exit criteria, current status |
 | [sprints/sprint-01.md](sprints/sprint-01.md) | Sprint 1 — bilingual home page on persisted content |
 | [sprints/sprint-02.md](sprints/sprint-02.md) | Sprint 2 — continuous delivery and the first release |
+| [sprints/sprint-03.md](sprints/sprint-03.md) | Sprint 3 — content API, MCP server and a site that reads through it |
 | [testing.md](testing.md) | Test levels, tooling, database setup, CI |
 | [domain/data-model.md](domain/data-model.md) | Entities, tables, columns, enums, conventions |
 | [architecture/clean-architecture.md](architecture/clean-architecture.md) | Layer boundaries, aggregates, ports |

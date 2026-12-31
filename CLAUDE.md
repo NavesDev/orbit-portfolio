@@ -97,38 +97,36 @@ composition root in `apps/web/src/lib/`. Same map, split across packages.
 - **Invariants live in the domain, constraints are the second line of defense** —
   `DateRange`, `ProgressPercent`, `Url`, `IconSvg` (SVG sanitization is a
   security boundary), `LocalizedText` (length budget, known locale keys,
-  required `pt-BR`). A `CHECK` is not the definition of a rule.
+  required `en-US`). A `CHECK` is not the definition of a rule.
 - **Reads and writes have different shapes.** `SkillRepository.findUsage`
   returns a `SkillUsage[]` read model, not entities.
 
 ### Next.js specifics
 
-- App Router: Server Components by default. **Data fetching happens in Server
-  Components and is passed down as props.** A Client Component receives plain
-  serializable data, already resolved to one language.
+- App Router. **Persisted content is fetched by the browser from `/api/v1`,
+  through `apps/web/src/lib/api/`** — never with a `fetch` inside a component.
+  Every such section owns a loading, an error and an empty state.
 - **`@portfolio/db` must never be imported from a Client Component** — it would
   leak the driver and connection string into the browser bundle. The boundary is
   `apps/web/src/lib/`.
-- Client Components are the interactive pieces only: language switcher, hero
-  canvas, skills orbit, modals, scroll handlers.
-- Pages are static (`generateStaticParams` over both locales,
-  `export const revalidate = 3600`). Route handlers under `/api/v1` are always
-  dynamic. The `/` locale redirect must be per-request — a cached one would send
-  every later visitor to the first visitor's language.
-- Route files stay thin: parse, call a use case, serialize. No portfolio content
-  endpoints — `/api/*` exists for *other* projects, not for the site to call
-  itself. Cross-cutting concerns (CORS, rate limit) go in `proxy.ts`, which
-  already owns locale negotiation.
+- Page shells are static (`generateStaticParams` over both locales). The `/`
+  locale redirect must be per-request — a cached one would send every later
+  visitor to the first visitor's language.
+- Route files stay thin: parse, call the composition root, serialize. HTTP routes
+  and MCP tools share `apps/web/src/lib/content/`; server code never calls the
+  site's own HTTP API.
+- Reads are public. Writes need the author's OAuth token, and every admin route
+  and MCP tool checks its own scope. CORS and rate limits go in `proxy.ts`.
 
 ### Localization
 
-Locales are `pt-BR` and `en`. Two distinct notions of "default": the **UI
+Locales are `pt-BR` and `en-US`. Two distinct notions of "default": the **UI
 language** a visitor gets is their browser's; the **fallback** for an
-untranslated field is always `pt-BR`. So an English visitor sees an English page
-with Portuguese text in fields not yet translated — never a blank one.
+untranslated field is always `en-US`. So a Brazilian visitor sees a Portuguese page
+with English text in fields not yet translated — never a blank one.
 
 Resolution order: URL `[locale]` segment → `locale` cookie (set by the switcher)
-→ `Accept-Language` → `pt-BR`.
+→ `Accept-Language` → `en-US`.
 
 Translated columns are `jsonb` keyed by locale. Proper nouns are not translated
 (skill names, organizations, platforms), and `slug` stays single across locales

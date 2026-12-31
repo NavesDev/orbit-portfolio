@@ -18,8 +18,9 @@ pnpm workspaces. **One deployable**, three shared packages.
 └── .env.example
 ```
 
-> **Implementation status.** Only the pages are in scope for v1. Everything
-> below describing `/api/v1` and `@portfolio/telemetry` is design for
+> **Implementation status.** The content API is specified in
+> [sprint-03.md](../sprints/sprint-03.md). Everything below describing
+> `/api/v1/events` and `@portfolio/telemetry` is design for
 > [Phase 6](../roadmap.md#phase-6--telemetry-deferred); those folders exist as
 > scaffolding and hold no code. `@portfolio/telemetry` is deliberately not a
 > dependency of `apps/web` yet — an empty package in the dependency graph breaks
@@ -32,7 +33,9 @@ A single Next.js project on Vercel serves both:
 | Surface | Path | Consumer | Phase |
 | --- | --- | --- | --- |
 | Pages | `/[locale]`, `/[locale]/projetos`, `/[locale]/projetos/[slug]` | Browsers | 3–4 |
-| Endpoints | `/api/v1/events`, `/api/v1/health` | The portfolio **and** other projects | 6 |
+| Content API | `/api/v1/*` | The site, and any client that reads it | 7 |
+| Content management | `/api/v1/admin/*`, `/api/mcp` | The author's clients | 7 |
+| Telemetry | `/api/v1/events`, `/api/v1/health` | The portfolio **and** other projects | 6 |
 
 Route Handlers under `src/app/api/` are ordinary HTTP endpoints — nothing about
 living inside the site restricts who may call them. Any project can post
@@ -101,23 +104,27 @@ rather than about a wording.
 
 ### The HTTP surface
 
-Three rules for `src/app/api/`:
+Four rules for `src/app/api/`:
 
 1. **Route files stay thin.** Parse the request, call a use case, serialize the
    result. A route handler that contains business logic is a route handler that
    cannot be moved to another deployment.
-2. **No portfolio content endpoints.** Pages read content directly from Postgres
-   in Server Components via `@portfolio/db`. Exposing an HTTP endpoint for the
-   site to call itself adds a network hop and a cache layer to solve nothing.
-   `/api/*` exists for *other* projects.
-3. **Cross-cutting concerns live in `proxy.ts`, not in routes.** CORS
-   preflight, origin allowlisting and rate limiting run once, before any handler.
-   The proxy itself stays thin: the rules come from
-   `@portfolio/telemetry/infrastructure/http`.
+2. **One composition root for every entry point.** HTTP routes and MCP tools call
+   the same functions in `src/lib/`. A rule that lived in a route would not
+   apply to a tool.
+3. **Authorization is checked where the operation is, not in `proxy.ts`.** Each
+   admin route and each MCP tool names the scope it needs. A matcher that misses
+   a path must not be able to open it.
+4. **Origin rules live in `proxy.ts`.** CORS and rate limiting for Phase 6 run
+   once, before any handler. No CORS header is sent today, so browsers on other
+   origins cannot read the API; that is sprint-03 U-3.
 
-   Note that `proxy.ts` already has a v1 job — negotiating the visitor's
-   locale on `/` — so its matcher covers both the pages and `/api`, with the two
-   concerns kept in separate functions.
+| Path | Access |
+| --- | --- |
+| `/api/v1/{projects,timeline,skills,social-links,stats}` | Public, published content only |
+| `/api/v1/admin/*` | `content:read`, `content:write` or `content:delete` |
+| `/api/mcp` | Same scopes, checked per tool |
+| `/api/auth/*`, `/.well-known/*` | OAuth sign-in and discovery |
 
 ### Versioning
 
@@ -284,6 +291,10 @@ workspace root, so `workspace:*` dependencies resolve without publishing.
 | Variable | Used by | Phase |
 | --- | --- | --- |
 | `DATABASE_URL` | `@portfolio/db` | 1 |
+| `SITE_URL` | OAuth issuer and MCP address | 7 |
+| `BETTER_AUTH_SECRET` | Sessions and token keys | 7 |
+| `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` | Author sign-in | 7 |
+| `AUTHOR_GITHUB_ID` | The one account that may write | 7 |
 | `TELEMETRY_DATABASE_URL` | `@portfolio/telemetry` | 6 |
 | `TELEMETRY_ALLOWED_ORIGINS` | `@portfolio/telemetry` HTTP layer | 6 |
 

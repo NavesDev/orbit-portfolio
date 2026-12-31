@@ -14,7 +14,7 @@ implementation **and** verification before the next begins — no phase is
 - **Bilingual content** — `en-US` and `pt-BR`, with the visitor's browser language
   choosing between them.
 
-**Out of scope for v1:** telemetry (`/api/v1/events`), an admin interface, and
+**Out of scope for v1:** telemetry (`/api/v1/events`), an admin screen, and
 anything in the extension points of
 [domain/data-model.md](domain/data-model.md). The folders exist as scaffolding;
 they hold no code until Phase 6.
@@ -30,6 +30,7 @@ they hold no code until Phase 6.
 | 4 | Frontend: subpages | ⬜ |
 | 5 | Release | ⬜ |
 | 6 | Telemetry | ⬜ Deferred |
+| 7 | Content API and MCP server | 🔨 [Sprint 3](sprints/sprint-03.md) |
 
 ---
 
@@ -200,7 +201,7 @@ phase actually starts.
 | --- | --- |
 | 5.1 | Provision PostgreSQL, run migrations and seed against it |
 | 5.2 | Vercel project, root directory `apps/web`, environment variables set |
-| 5.3 | `revalidate = 3600` confirmed in production |
+| 5.3 | Content cache confirmed in production (NFR-01) |
 | 5.4 | Custom domain, HTTPS |
 | 5.5 | Verify against the prototype: every section behaves the same |
 
@@ -231,6 +232,15 @@ Scaffolding that exists but is empty: `packages/telemetry/`,
 `apps/web/src/app/api/v1/`, `apps/web/src/proxy.ts`. `@portfolio/telemetry`
 is deliberately **not** a dependency of `apps/web` until Phase 6 — an empty
 package in the dependency graph breaks the build for no benefit.
+
+---
+
+## Phase 7 — Content API and MCP server
+
+Independent of Phase 6, and started before it. Publishing, editing and removing
+content through an authenticated API and MCP server, and a site that reads the
+public side of that API. Tasks and criteria are in
+[sprint-03.md](sprints/sprint-03.md).
 
 ---
 
