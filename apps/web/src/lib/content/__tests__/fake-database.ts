@@ -20,6 +20,7 @@ const always = (instance: object) =>
 export function fakeDatabase() {
   return {
     getPool: () => null,
+    exclusively: (_pool: null, _key: string, work: (db: null) => Promise<unknown>) => work(null),
     PostgresProjectRepository: always(new FakeProjectRepository()),
     PostgresSkillRepository: always(new FakeSkillRepository()),
     PostgresSocialLinkRepository: always(new FakeSocialLinkRepository()),

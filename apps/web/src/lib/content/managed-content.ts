@@ -9,11 +9,13 @@ import {
   type Stored,
 } from '@portfolio/core';
 import {
+  exclusively,
   getPool,
   PostgresProjectRepository,
   PostgresSkillRepository,
   PostgresSocialLinkRepository,
   PostgresTimelineRepository,
+  type Queryable,
 } from '@portfolio/db';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
@@ -63,22 +65,22 @@ export const MANAGED_CONTENT: Readonly<Record<Resource, ManagedResource>> = {
   projects: managed(
     ['projects', 'skills'],
     CONTENT_SCHEMAS.PROJECT,
-    () => new ManageProjects(new PostgresProjectRepository(getPool()), ids),
+    (db) => new ManageProjects(new PostgresProjectRepository(db), ids),
   ),
   timeline: managed(
     ['timeline', 'skills'],
     CONTENT_SCHEMAS.TIMELINE_ENTRY,
-    () => new ManageTimeline(new PostgresTimelineRepository(getPool()), ids),
+    (db) => new ManageTimeline(new PostgresTimelineRepository(db), ids),
   ),
   skills: managed(
     ['skills', 'projects', 'timeline'],
     CONTENT_SCHEMAS.SKILL,
-    () => new ManageSkills(new PostgresSkillRepository(getPool()), ids),
+    (db) => new ManageSkills(new PostgresSkillRepository(db), ids),
   ),
   'social-links': managed(
     ['social-links'],
     CONTENT_SCHEMAS.SOCIAL_LINK,
-    () => new ManageSocialLinks(new PostgresSocialLinkRepository(getPool()), ids),
+    (db) => new ManageSocialLinks(new PostgresSocialLinkRepository(db), ids),
   ),
 };
 
@@ -89,8 +91,15 @@ export function findManagedResource(name: string): ManagedResource | null {
 function managed<Content extends object>(
   stale: readonly Resource[],
   schemas: CONTENT_SCHEMAS.ContentSchemas<ContentPatch<Content>>,
-  manager: () => ContentManager<Content>,
+  manager: (db: Queryable) => ContentManager<Content>,
 ): ManagedResource {
+  /** An edit or a deletion of one item, never at the same time as another. */
+  const change = async (
+    id: string,
+    work: (manager: ContentManager<Content>) => Promise<StoredItem>,
+  ): Promise<StoredItem> =>
+    exclusively(getPool(), checkId(id).toLowerCase(), (db) => work(manager(db)));
+
   /** Expires the cache only once the write has succeeded. */
   const written = async (item: Promise<StoredItem>): Promise<StoredItem> => {
     const result = await item;
@@ -103,18 +112,19 @@ function managed<Content extends object>(
   };
 
   return {
-    list: () => manager().list(),
-    get: async (id) => manager().get(checkId(id)),
+    list: () => manager(getPool()).list(),
+    get: async (id) => manager(getPool()).get(checkId(id)),
     create: {
       schema: schemas.create,
-      run: async (input) => written(manager().create(check(schemas.create, input))),
+      run: async (input) => written(manager(getPool()).create(check(schemas.create, input))),
     },
     update: {
       schema: schemas.update,
       run: async (id, input) =>
-        written(manager().update(checkId(id), check(schemas.update, input))),
+        written(change(id, (items) => items.update(id, check(schemas.update, input)))),
     },
-    delete: async (id, confirmation) => written(manager().delete(checkId(id), confirmation)),
+    delete: async (id, confirmation) =>
+      written(change(id, (items) => items.delete(id, confirmation))),
   };
 }
 
