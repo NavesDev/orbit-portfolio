@@ -3,19 +3,13 @@ import { notFound } from 'next/navigation';
 
 import { StatBand } from '../../components/band/stat-band';
 import { ClosingSection } from '../../components/footer/closing-section';
-import { SocialLinks } from '../../components/footer/social-links';
+import { ContactLinksProvider, LiveSocialLinks } from '../../components/footer/contact-links';
 import { Hero } from '../../components/hero/hero';
 import { ProjectsSection } from '../../components/projects/projects-section';
 import { TimelineSection } from '../../components/timeline/timeline-section';
 import { CloudDrift } from '../../components/ui/cloud-drift';
 import { getContent } from '../../content/index';
 import { AVAILABLE_FOR_WORK } from '../../content/site';
-import { listFeaturedProjects } from '../../lib/projects/projects-provider';
-import { listSocialLinks } from '../../lib/social/social-links-provider';
-import { resolveStatFigures } from '../../lib/stats/figures';
-import * as TIMELINE_CONSTANTS from '../../lib/timeline/constants/timeline';
-import { getTimelinePage } from '../../lib/timeline/timeline-provider';
-import { createDeveloperStatsProvider } from '../../lib/stats/stats-provider';
 
 /**
  * The home page.
@@ -45,24 +39,18 @@ export default async function HomePage({
   }
 
   const content = getContent(locale);
-  const [figures, links, projects, timeline] = await Promise.all([
-    resolveStatFigures(new Date(), createDeveloperStatsProvider()),
-    listSocialLinks(),
-    listFeaturedProjects(locale),
-    getTimelinePage(locale, TIMELINE_CONSTANTS.FIRST_PAGE_OFFSET),
-  ]);
 
   return (
-    <>
+    <ContactLinksProvider>
       <main id="content">
         <Hero content={content.hero} available={AVAILABLE_FOR_WORK} />
         <CloudDrift />
-        <ProjectsSection content={content.projects} result={projects} locale={locale} />
-        <TimelineSection content={content.timeline} initial={timeline} locale={locale} />
-        <StatBand content={content.band} figures={figures} locale={locale} />
-        <ClosingSection content={content.closing} links={links} />
+        <ProjectsSection content={content.projects} loading={content.loading} locale={locale} />
+        <TimelineSection content={content.timeline} loading={content.loading} locale={locale} />
+        <StatBand content={content.band} loading={content.loading} locale={locale} />
+        <ClosingSection content={content.closing} />
       </main>
-      <SocialLinks links={links} label={content.closing.linksLabel} />
-    </>
+      <LiveSocialLinks label={content.closing.linksLabel} loading={content.loading} />
+    </ContactLinksProvider>
   );
 }

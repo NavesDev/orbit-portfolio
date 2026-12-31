@@ -66,6 +66,7 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
   border: 0.5px solid transparent;
 }
 

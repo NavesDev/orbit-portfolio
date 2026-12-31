@@ -81,7 +81,8 @@ Errors share one shape, `{ "error": { "code", "message", "field" } }`:
 
 ## Sprint Tasks
 
-Each task is one issue and one pull request.
+Each task is one issue. Tasks 1 and 2 have a pull request each; tasks 3 to 7
+share one, at the author's request.
 
 ### 1. Requirements and architecture
 

@@ -1,8 +1,9 @@
 import type { GetTimelineOutput } from '@portfolio/core';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ptBR } from '../../content/pt-BR/index';
+import { stubApi } from '../../lib/api/__tests__/stub-api';
 import { TimelineSection } from './timeline-section';
 
 const initial: GetTimelineOutput = {
@@ -23,21 +24,39 @@ const initial: GetTimelineOutput = {
   total: 1,
 };
 
+function renderSection() {
+  render(<TimelineSection content={ptBR.timeline} loading={ptBR.loading} locale="pt-BR" />);
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('TimelineSection', () => {
-  it('names its landmark with the heading, so it is listed as a region', () => {
-    render(<TimelineSection content={ptBR.timeline} initial={initial} locale="pt-BR" />);
+  it('names its landmark with the heading before anything has loaded', () => {
+    stubApi({});
+    renderSection();
 
     expect(
       screen.getByRole('region', { name: 'Formação e experiência, na mesma linha do tempo.' }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Trajetória')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando trajetória');
   });
 
-  it('shows the kicker and renders the entries it was given', () => {
-    render(<TimelineSection content={ptBR.timeline} initial={initial} locale="pt-BR" />);
+  it('renders the first page of entries from the API', async () => {
+    stubApi({ '/api/v1/timeline?locale=pt-BR&limit=4&offset=0': initial });
+    renderSection();
 
-    expect(screen.getByText('Trajetória')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Análise e Desenvolvimento de Sistemas' }),
+      await screen.findByRole('heading', { name: 'Análise e Desenvolvimento de Sistemas' }),
     ).toBeInTheDocument();
+  });
+
+  it('says so when nothing is published', async () => {
+    stubApi({ '/api/v1/timeline': { entries: [], total: 0 } });
+    renderSection();
+
+    expect(await screen.findByText(ptBR.timeline.empty)).toBeInTheDocument();
   });
 });

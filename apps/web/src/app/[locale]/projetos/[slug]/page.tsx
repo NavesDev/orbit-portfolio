@@ -1,9 +1,16 @@
-import { isLocale, LOCALES } from '@portfolio/core';
+import { isLocale, type Locale, LOCALES } from '@portfolio/core';
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { ProjectDetail } from '../../../../components/projects/project-detail';
+import { LiveProject } from '../../../../components/projects/live-project';
+import styles from '../../../../components/projects/project-detail.module.css';
 import { getContent } from '../../../../content/index';
-import { getProjectDetail, listFeaturedProjects } from '../../../../lib/projects/projects-provider';
+import { getProject, listProjects } from '../../../../lib/content/public-content';
+
+interface ProjectPageProps {
+  readonly params: Promise<{ locale: string; slug: string }>;
+}
 
 /**
  * A project's own page (roadmap 4.2, pulled forward from Phase 4 into this
@@ -34,7 +41,7 @@ export async function generateStaticParams(): Promise<{ locale: string; slug: st
   const params: { locale: string; slug: string }[] = [];
 
   for (const locale of LOCALES) {
-    const { projects } = await listFeaturedProjects(locale);
+    const { projects } = await listProjects(locale);
 
     for (const project of projects) {
       params.push({ locale, slug: project.slug });
@@ -44,22 +51,45 @@ export async function generateStaticParams(): Promise<{ locale: string; slug: st
   return params;
 }
 
-export default async function ProjectDetailPage({
-  params,
-}: {
-  readonly params: Promise<{ locale: string; slug: string }>;
-}) {
+/** For search results and link previews, which do not run the page's scripts. */
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const project = isLocale(locale) ? await getProject(slug, locale) : null;
+
+  if (project === null) {
+    return {};
+  }
+
+  const title = `${project.title} — ${getContent(locale as Locale).nav.mark}`;
+  const description = project.category;
+
+  return { title, description, openGraph: { title, ...(description && { description }) } };
+}
+
+export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { locale, slug } = await params;
 
   if (!isLocale(locale)) {
     notFound();
   }
 
-  const detail = await getProjectDetail(locale, slug);
-
-  if (detail === null) {
+  if ((await getProject(slug, locale)) === null) {
     notFound();
   }
 
-  return <ProjectDetail detail={detail} content={getContent(locale).projects} locale={locale} />;
+  const content = getContent(locale);
+
+  return (
+    <main id="content" className={styles.page}>
+      <Link href={`/${locale}`} className={styles.back}>
+        {content.projects.backCta}
+      </Link>
+      <LiveProject
+        slug={slug}
+        content={content.projects}
+        loading={content.loading}
+        locale={locale}
+      />
+    </main>
+  );
 }

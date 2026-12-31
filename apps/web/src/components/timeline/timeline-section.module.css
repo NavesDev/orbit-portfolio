@@ -25,7 +25,39 @@
   line-height: 1.2;
 }
 
+/* The card's shape, filling its column because bars have no width of their own. */
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+[data-side='left'] > .placeholder {
+  align-items: flex-end;
+}
+
+/* Where "show more" will be. The wrap already spaces the last entry. */
+.moreBar {
+  display: flex;
+  justify-content: center;
+}
+
+.empty {
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
 @media (max-width: 760px) {
+  [data-side='left'] > .placeholder {
+    align-items: flex-start;
+  }
+
+  .moreBar {
+    justify-content: flex-start;
+  }
+
   .section {
     padding: 56px var(--pad-x) 100px;
   }

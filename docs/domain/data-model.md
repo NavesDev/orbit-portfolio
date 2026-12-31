@@ -15,6 +15,13 @@ Sign-in adds the `auth_*` tables. They belong to the authentication library, not
 to this model: their columns keep the names it expects, and no portfolio table
 references them.
 
+To revoke every client at once, delete the author's sign-in. Access tokens
+already issued work for up to 15 more minutes (NFR-16):
+
+```sql
+DELETE FROM auth_users;
+```
+
 ---
 
 ## Conventions
@@ -424,6 +431,10 @@ the join rows be written from natural keys. Every table is written with
 the file without changing ids and without deleting a row an author added by
 hand. **The seed is a statement of what these rows are, not a reset button.**
 
+Content is edited through the API, so the file is only where a new database
+starts. The command refuses a database that already has content, because it would
+overwrite those edits. `pnpm db:seed --overwrite` does it anyway.
+
 A `usage_note` naming a skill that does not exist throws before any SQL runs.
 Silently dropping the association would leave a skill that renders nowhere, by
 the rule in §2.
@@ -461,7 +472,7 @@ rather than an edit to `002`, which has already run — migrations are
 forward-only. `CREATE OR REPLACE` keeps the function identity, so the `CHECK`
 constraints referencing it need no change. A `CHECK` is not re-validated on
 replace, so rows written under the old rule survive until something updates
-them; `pnpm db:seed` rewrites every row and is how an existing database is
+them; `pnpm db:seed --overwrite` rewrites every row and is how an existing database is
 brought forward.
 
 ---

@@ -2,9 +2,9 @@
  * How many entries a page of the timeline carries (FR-14).
  *
  * Four, which is what the section shows before the "show more" control. It is
- * named here rather than written at the two call sites — the page's first read
- * and the Server Action's — because those two must agree: a first page of four
- * followed by an action asking for three would skip an entry silently.
+ * named here rather than written where it is used, because the browser's request
+ * and the API's default must agree: a first page of four followed by one of
+ * three would skip an entry silently.
  */
 export const TIMELINE_PAGE_SIZE = 4;
 

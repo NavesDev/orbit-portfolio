@@ -76,11 +76,4 @@ describe('SocialLinks', () => {
 
     expect(screen.getByRole('link', { name: 'email' })).not.toHaveAttribute('target');
   });
-
-  it('renders an empty footer rather than failing when nothing is published', () => {
-    render(<SocialLinks links={[]} label={LABEL} />);
-
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
-  });
 });

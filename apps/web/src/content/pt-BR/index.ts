@@ -31,6 +31,7 @@ export const ptBR: SiteContent = {
     kicker: 'Projetos selecionados',
     heading: 'Cada card abaixo representa um problema real resolvido do início ao fim.',
     viewAll: 'Ver todos os projetos',
+    empty: 'Nenhum projeto em destaque por enquanto.',
     detailsCta: 'Ver detalhes',
     repoCta: 'Repositório',
     tagsHeading: 'Tags',
@@ -51,6 +52,7 @@ export const ptBR: SiteContent = {
       certification: 'não expira',
     },
     detailsCta: 'Ver detalhes',
+    empty: 'Nada publicado na trajetória ainda.',
     showMore: 'Ver mais da trajetória',
     showMoreError: 'Não foi possível carregar o resto da trajetória. Tente novamente.',
     closeModal: 'Fechar',
@@ -102,5 +104,16 @@ export const ptBR: SiteContent = {
     deny: 'Recusar',
     expired: 'Este pedido expirou ou não é válido. Conecte de novo pelo aplicativo.',
     failed: 'Não foi possível concluir. Tente novamente.',
+  },
+  loading: {
+    messages: {
+      projects: 'Carregando projetos…',
+      project: 'Carregando projeto…',
+      timeline: 'Carregando trajetória…',
+      band: 'Carregando números…',
+      links: 'Carregando contatos…',
+    },
+    failed: 'Não foi possível carregar esta parte.',
+    retry: 'Tentar de novo',
   },
 };

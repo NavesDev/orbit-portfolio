@@ -30,6 +30,7 @@ export const enUS: SiteContent = {
     kicker: 'Selected work',
     heading: 'Each card below is a real problem solved start to finish.',
     viewAll: 'See all projects',
+    empty: 'No featured projects yet.',
     detailsCta: 'View details',
     repoCta: 'Repository',
     tagsHeading: 'Tags',
@@ -50,6 +51,7 @@ export const enUS: SiteContent = {
       certification: 'no expiry',
     },
     detailsCta: 'View details',
+    empty: 'Nothing on the timeline yet.',
     showMore: 'Show more of the trajectory',
     showMoreError: 'The rest of the trajectory could not be loaded. Try again.',
     closeModal: 'Close',
@@ -101,5 +103,16 @@ export const enUS: SiteContent = {
     deny: 'Deny',
     expired: 'This request has expired or is not valid. Connect again from the app.',
     failed: 'That did not work. Try again.',
+  },
+  loading: {
+    messages: {
+      projects: 'Loading projects…',
+      project: 'Loading project…',
+      timeline: 'Loading timeline…',
+      band: 'Loading figures…',
+      links: 'Loading contacts…',
+    },
+    failed: 'This part could not be loaded.',
+    retry: 'Try again',
   },
 };

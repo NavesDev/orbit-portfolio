@@ -1,5 +1,4 @@
-import type { Locale, ProjectDetailView } from '@portfolio/core';
-import Link from 'next/link';
+import type { ProjectDetailView } from '@portfolio/core';
 import ReactMarkdown from 'react-markdown';
 
 import type { SiteContent } from '../../content/types';
@@ -24,18 +23,12 @@ import './project-visual.module.css';
 export function ProjectDetail({
   detail,
   content,
-  locale,
 }: {
   readonly detail: ProjectDetailView;
   readonly content: SiteContent['projects'];
-  readonly locale: Locale;
 }) {
   return (
-    <main id="content" className={styles.page}>
-      <Link href={`/${locale}`} className={styles.back}>
-        {content.backCta}
-      </Link>
-
+    <>
       {detail.visualSvg === null ? null : (
         <div
           className={styles.visual}
@@ -79,6 +72,6 @@ export function ProjectDetail({
           {content.repoCta}
         </a>
       )}
-    </main>
+    </>
   );
 }

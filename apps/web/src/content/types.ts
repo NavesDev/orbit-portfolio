@@ -77,6 +77,7 @@ export interface SiteContent {
     readonly kicker: string;
     readonly heading: string;
     readonly viewAll: string;
+    readonly empty: string;
     readonly detailsCta: string;
     readonly repoCta: string;
     readonly tagsHeading: string;
@@ -110,6 +111,7 @@ export interface SiteContent {
     readonly kindLabels: Readonly<Record<TimelineKind, string>>;
     readonly ongoing: Readonly<Record<TimelineKind, string>>;
     readonly detailsCta: string;
+    readonly empty: string;
     readonly showMore: string;
     readonly showMoreError: string;
     readonly closeModal: string;
@@ -181,5 +183,12 @@ export interface SiteContent {
     readonly deny: string;
     readonly expired: string;
     readonly failed: string;
+  };
+  /** What a section says while its content is on the way, or when it does not arrive. */
+  readonly loading: {
+    /** Announced to a screen reader; the placeholder is what is seen. */
+    readonly messages: Readonly<Record<'projects' | 'project' | 'timeline' | 'band' | 'links', string>>;
+    readonly failed: string;
+    readonly retry: string;
   };
 }
