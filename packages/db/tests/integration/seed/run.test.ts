@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { withScratchDatabase } from '../../helpers/scratch-database.ts';
-import { seed } from '../../../src/seed/run.ts';
+import { hasContent, seed } from '../../../src/seed/run.ts';
 
 const db = withScratchDatabase();
 
@@ -31,7 +31,12 @@ async function counts(): Promise<Record<string, number>> {
 
 describe('seed', () => {
   it('populates every table and converges on a second run', async () => {
+    expect(await hasContent(db.pool()), 'the guard must let an empty database through').toBe(false);
+
     await seed(db.pool());
+
+    expect(await hasContent(db.pool()), 'the guard must stop a second seed').toBe(true);
+
     const first = await counts();
     for (const table of TABLES) {
       expect(first[table], `${table} should not be empty`).toBeGreaterThan(0);
