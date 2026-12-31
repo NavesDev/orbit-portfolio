@@ -48,6 +48,7 @@ export function TimelineTrack({
   const [isPending, startTransition] = useTransition();
 
   const listRef = useRef<HTMLOListElement | null>(null);
+  const firstNewRef = useRef<number | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [fill, setFill] = useState(TRACK_CONSTANTS.EMPTY_SPINE);
   const [passedCount, setPassedCount] = useState(TRACK_CONSTANTS.NOTHING_PASSED);
@@ -78,6 +79,16 @@ export function TimelineTrack({
     return subscribeToScroll(measure);
   }, [entries.length]);
 
+  // After the last page the control is gone, and the focus it held goes with it.
+  useEffect(() => {
+    const firstNew = firstNewRef.current;
+    firstNewRef.current = null;
+
+    if (firstNew !== null && document.activeElement === document.body) {
+      listRef.current?.children[firstNew]?.querySelector('button')?.focus({ preventScroll: true });
+    }
+  }, [entries.length]);
+
   const closeModal = useCallback(() => {
     setOpenEntry(null);
     triggerRef.current?.focus();
@@ -98,12 +109,19 @@ export function TimelineTrack({
    * failure is logged so it is not only the visitor who knows.
    */
   function showMore(): void {
+    if (isPending) {
+      return;
+    }
+
     setHasFailed(false);
 
     startTransition(async () => {
       try {
         const next = await loadMore(locale, entries.length);
 
+        // `next.total` decides whether the control stays, and with it the focus.
+        const isLast = entries.length + next.entries.length >= next.total;
+        firstNewRef.current = isLast ? entries.length : null;
         setEntries((loaded) => [...loaded, ...next.entries]);
         setTotal(next.total);
       } catch (cause) {
@@ -142,7 +160,7 @@ export function TimelineTrack({
             type="button"
             className={styles.showMore}
             onClick={showMore}
-            disabled={isPending}
+            aria-disabled={isPending}
             aria-busy={isPending}
             aria-describedby={hasFailed ? TRACK_CONSTANTS.ERROR_ID : undefined}
           >
