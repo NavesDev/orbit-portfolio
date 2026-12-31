@@ -135,7 +135,7 @@ describe('the MCP endpoint', () => {
     expect(edited.data().imageUrls).toEqual(imageUrls);
   });
 
-  it('offers and stores the logo of a skill', async () => {
+  it('stores the logo and the relations of a skill', async () => {
     const { tools } = await (await connect(tokens.full)).listTools();
 
     expect(
@@ -146,6 +146,14 @@ describe('the MCP endpoint', () => {
     const edited = await call('update_skill', { id, changes: { imageUrl: '/skills/docker.png' } });
 
     expect(edited.data().imageUrl).toBe('/skills/docker.png');
+
+    const cicd = await call('create_skill', {
+      name: 'CI/CD',
+      category: 'tooling',
+      relatedSkillIds: [id],
+    });
+
+    expect(cicd.data().relatedSkillIds).toEqual([id]);
   });
 
   it('explains a refused value by naming the field', async () => {

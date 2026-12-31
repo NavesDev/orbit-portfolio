@@ -82,6 +82,11 @@ const skill = z.strictObject({
     .describe(
       'Logo shown in the skills orbit: a square PNG or WebP with a transparent background. An https URL, or a path on this site such as /skills/docker.png. null shows the name instead.',
     ),
+  relatedSkillIds: z
+    .array(z.guid())
+    .describe(
+      'Ids of the skills that go with this one, such as JUnit for Java. The complete list: it replaces the stored one. A relation holds in both directions.',
+    ),
   sortOrder,
 });
 
