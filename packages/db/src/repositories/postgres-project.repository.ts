@@ -4,10 +4,12 @@ import {
   type Project,
   type ProjectRepository,
   type ProjectSkillUsage,
+  type SkillLink,
 } from '@portfolio/core';
 
 import { projectMapper, type ProjectRow } from '../mappers/project.mapper.ts';
-import { BaseRepository, type Queryable } from './base.repository.ts';
+import type { Queryable } from './base.repository.ts';
+import { SkillLinkedRepository } from './skill-linked.repository.ts';
 
 const PROJECT_COLUMNS =
   'id, slug, title, category, description, tags, repo_url, live_url, progress_percent, ' +
@@ -39,9 +41,9 @@ interface ProjectSkillUsageRow {
  * checks only `is_published` — a project's own page exists whether or not it
  * is currently featured on the home page.
  */
-export class PostgresProjectRepository extends BaseRepository implements ProjectRepository {
+export class PostgresProjectRepository extends SkillLinkedRepository implements ProjectRepository {
   constructor(db: Queryable) {
-    super(db);
+    super(db, { root: 'projects', links: 'project_skill', rootId: 'project_id' });
   }
 
   async listFeatured(): Promise<Project[]> {
@@ -82,5 +84,39 @@ export class PostgresProjectRepository extends BaseRepository implements Project
     const [row] = rows;
 
     return row === undefined ? null : projectMapper.toDomain(row);
+  }
+
+  async listPublished(): Promise<Project[]> {
+    const rows = await this.rows<ProjectRow>(
+      `SELECT ${PROJECT_COLUMNS}
+         FROM projects
+        WHERE is_published = true
+        ORDER BY sort_order ASC, started_on DESC NULLS LAST`,
+    );
+
+    return rows.map((row) => projectMapper.toDomain(row));
+  }
+
+  async listAll(): Promise<Project[]> {
+    const rows = await this.rows<ProjectRow>(
+      `SELECT ${PROJECT_COLUMNS}
+         FROM projects
+        ORDER BY sort_order ASC, started_on DESC NULLS LAST`,
+    );
+
+    return rows.map((row) => projectMapper.toDomain(row));
+  }
+
+  async findById(id: string): Promise<Project | null> {
+    const [row] = await this.rows<ProjectRow>(
+      `SELECT ${PROJECT_COLUMNS} FROM projects WHERE id = $1`,
+      [id],
+    );
+
+    return row === undefined ? null : projectMapper.toDomain(row);
+  }
+
+  async save(project: Project, links: readonly SkillLink[]): Promise<void> {
+    await this.saveWithLinks(projectMapper.toRow(project), links);
   }
 }

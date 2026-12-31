@@ -1,5 +1,7 @@
 import type { QueryResultRow } from 'pg';
 
+import { translatePgError } from './translate-pg-error.ts';
+
 /**
  * What a repository runs its SQL against.
  *
@@ -48,5 +50,18 @@ export abstract class BaseRepository {
 
   protected async execute(sql: string, parameters: readonly unknown[] = []): Promise<void> {
     await this.db.query(sql, parameters);
+  }
+
+  /** `execute`, with the database's refusals translated for the application. */
+  protected async write(
+    sql: string,
+    parameters: readonly unknown[],
+    onMissingReference: () => Error,
+  ): Promise<void> {
+    try {
+      await this.execute(sql, parameters);
+    } catch (error) {
+      throw translatePgError(error, onMissingReference);
+    }
   }
 }

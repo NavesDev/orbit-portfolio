@@ -1,7 +1,13 @@
-import type { TimelinePage, TimelineRepository } from '@portfolio/core';
+import type {
+  SkillLink,
+  TimelineEntry,
+  TimelinePage,
+  TimelineRepository,
+} from '@portfolio/core';
 
 import { timelineEntryMapper, type TimelineEntryRow } from '../mappers/timeline-entry.mapper.ts';
-import { BaseRepository, type Queryable } from './base.repository.ts';
+import type { Queryable } from './base.repository.ts';
+import { SkillLinkedRepository } from './skill-linked.repository.ts';
 
 const TIMELINE_COLUMNS =
   'id, kind, title, organization, description, credential_url, ' +
@@ -41,9 +47,13 @@ interface SkillNameRow {
  * `ix_timeline_entries__published_started` on `(is_published, started_on DESC)`
  * already covers both the filter and the leading sort key.
  */
-export class PostgresTimelineRepository extends BaseRepository implements TimelineRepository {
+export class PostgresTimelineRepository extends SkillLinkedRepository implements TimelineRepository {
   constructor(db: Queryable) {
-    super(db);
+    super(db, {
+      root: 'timeline_entries',
+      links: 'timeline_entry_skill',
+      rootId: 'timeline_entry_id',
+    });
   }
 
   async listPublished(limit: number, offset: number): Promise<TimelinePage> {
@@ -84,5 +94,28 @@ export class PostgresTimelineRepository extends BaseRepository implements Timeli
     );
 
     return rows.map((row) => row.name);
+  }
+
+  async listAll(): Promise<TimelineEntry[]> {
+    const rows = await this.rows<TimelineEntryRow>(
+      `SELECT ${TIMELINE_COLUMNS}
+         FROM timeline_entries
+        ORDER BY started_on DESC NULLS LAST, sort_order ASC, id ASC`,
+    );
+
+    return rows.map((row) => timelineEntryMapper.toDomain(row));
+  }
+
+  async findById(id: string): Promise<TimelineEntry | null> {
+    const [row] = await this.rows<TimelineEntryRow>(
+      `SELECT ${TIMELINE_COLUMNS} FROM timeline_entries WHERE id = $1`,
+      [id],
+    );
+
+    return row === undefined ? null : timelineEntryMapper.toDomain(row);
+  }
+
+  async save(entry: TimelineEntry, links: readonly SkillLink[]): Promise<void> {
+    await this.saveWithLinks(timelineEntryMapper.toRow(entry), links);
   }
 }

@@ -8,6 +8,8 @@ import {
   Url,
 } from '@portfolio/core';
 
+import { toJsonb } from './json.ts';
+
 /**
  * The `timeline_entries` row, exactly as the driver returns it.
  *
@@ -65,5 +67,20 @@ export const timelineEntryMapper = {
       isPublished: row.is_published,
       sortOrder: row.sort_order,
     });
+  },
+  toRow(entry: TimelineEntry) {
+    return {
+      id: entry.id,
+      kind: entry.kind,
+      title: toJsonb(entry.title),
+      organization: entry.organization,
+      description: toJsonb(entry.description),
+      credential_url: entry.credentialUrl?.toString() ?? null,
+      started_on: entry.period.startedOn,
+      ended_on: entry.period.endedOn,
+      is_featured: entry.isFeatured,
+      is_published: entry.isPublished,
+      sort_order: entry.sortOrder,
+    } satisfies TimelineEntryRow;
   },
 };
