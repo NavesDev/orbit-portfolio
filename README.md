@@ -56,7 +56,7 @@ application whose content is data — a project is an insert, not a commit.
 | 💼 | **Project showcase** — featured cards with category, tags, progress bar and a detail view with the skills applied |
 | 📄 | **Shareable project pages** — a public list plus one canonical page per project, same slug in every language |
 | 🕒 | **Scroll-aware timeline** — professional, academic and certification entries, ongoing ones worded per kind and locale |
-| 🛰️ | **Orbital skill map** — skills grouped by category; picking one reveals everywhere it was used, with context |
+| 🛰️ | **Orbital skill map** — the most used skills closest to the center; picking one reveals everywhere it was used, with context |
 | 📊 | **Stat band and social footer** — figures that animate into view, links rendered from inline SVG |
 | ♿ | **Accessible by requirement** — keyboard-closable modals with focus return, and a Lighthouse a11y score of 95+ |
 | 📱 | **Responsive** — verified at 380 px, 760 px and desktop |
@@ -131,3 +131,7 @@ Environment variables are documented in [`.env.example`](.env.example).
 ## 📄 License
 
 [MIT](LICENSE) © Davi Naves
+
+The skill logos come from [Devicon](https://github.com/devicons/devicon) (MIT)
+and [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0). Each logo is a
+trademark of its owner.

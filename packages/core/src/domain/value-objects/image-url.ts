@@ -4,7 +4,7 @@ import { InvalidUrlError, URL_VIOLATIONS } from '../errors/invalid-url-error.ts'
 import { Url } from './url.ts';
 
 /**
- * Where a project's screenshot is served from: a path on this site, or an
+ * Where a project's screenshot or a skill's logo is served from: a path on this site, or an
  * absolute `https` URL.
  *
  * A path keeps working on every host the site runs on. A URL lets the author

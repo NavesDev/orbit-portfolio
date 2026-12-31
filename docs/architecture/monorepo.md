@@ -79,7 +79,7 @@ apps/web/
     │   ├── band/               Stat band — figures, labels, drifting grid
     │   ├── projects/
     │   ├── timeline/
-    │   ├── skills/             Orbit canvas + skill modal
+    │   ├── skills/             Skills orbit + skill modal
     │   ├── footer/
     │   └── ui/
     ├── content/                Static copy, one folder per locale

@@ -73,7 +73,17 @@ const timelineEntry = z.strictObject({
   skills,
 });
 
-const skill = z.strictObject({ name: z.string(), category: z.enum(SKILL_CATEGORIES), sortOrder });
+const skill = z.strictObject({
+  name: z.string(),
+  category: z.enum(SKILL_CATEGORIES),
+  imageUrl: z
+    .string()
+    .nullable()
+    .describe(
+      'Logo shown in the skills orbit: a square PNG or WebP with a transparent background. An https URL, or a path on this site such as /skills/docker.png. null shows the name instead.',
+    ),
+  sortOrder,
+});
 
 const socialLink = z.strictObject({
   platform: z.string().describe('Also the accessible name of the link.'),

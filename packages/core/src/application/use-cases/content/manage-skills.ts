@@ -1,9 +1,10 @@
 import { Skill } from '../../../domain/entities/skill.ts';
 import { isSkillCategory } from '../../../domain/enums/skill-category.ts';
+import { ImageUrl } from '../../../domain/value-objects/image-url.ts';
 import type { SkillContent } from '../../dto/content.ts';
 import type { IdGenerator } from '../../ports/id-generator.ts';
 import type { SkillRepository } from '../../ports/skill-repository.ts';
-import { field } from './fields.ts';
+import { field, optional } from './fields.ts';
 import { ManageContent } from './manage-content.ts';
 
 export class ManageSkills extends ManageContent<Skill, SkillContent> {
@@ -17,7 +18,7 @@ export class ManageSkills extends ManageContent<Skill, SkillContent> {
   }
 
   protected defaults(): Partial<SkillContent> {
-    return { sortOrder: 0 };
+    return { imageUrl: null, sortOrder: 0 };
   }
 
   /** A skill has no draft state: published work is what makes it visible. */
@@ -32,7 +33,9 @@ export class ManageSkills extends ManageContent<Skill, SkillContent> {
         ? 'name'
         : 'sortOrder';
 
-    return field(rejected, () => Skill.create({ id, ...content }));
+    const imageUrl = optional('imageUrl', content.imageUrl, ImageUrl.create);
+
+    return field(rejected, () => Skill.create({ id, ...content, imageUrl }));
   }
 
   protected persist(skill: Skill): Promise<void> {
@@ -43,6 +46,7 @@ export class ManageSkills extends ManageContent<Skill, SkillContent> {
     return Promise.resolve({
       name: skill.name,
       category: skill.category,
+      imageUrl: skill.imageUrl?.toString() ?? null,
       sortOrder: skill.sortOrder,
     });
   }

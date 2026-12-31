@@ -51,6 +51,7 @@ export interface TimelineEntryContent {
 export interface SkillContent {
   readonly name: string;
   readonly category: SkillCategory;
+  readonly imageUrl: string | null;
   readonly sortOrder: number;
 }
 

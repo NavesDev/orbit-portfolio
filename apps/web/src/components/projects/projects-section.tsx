@@ -1,4 +1,5 @@
 import type { Locale } from '@portfolio/core';
+import Link from 'next/link';
 
 import type { SiteContent } from '../../content/types';
 import { PROJECTS_SECTION_ID } from '../ui/section-registry';
@@ -10,11 +11,8 @@ import styles from './projects-section.module.css';
  *
  * A Server Component: `result` arrives already computed by
  * `listFeaturedProjects` in the page's composition root. Each card's "ver
- * detalhes" now navigates to `/${locale}/projetos/[slug]` (roadmap 4.2). The
- * "see all projects" link still points at `/${locale}/projetos`, the list
- * page — that one route remains out of scope, the same relationship
- * `ClosingSection` already has with `mailto:`, a link to a destination a
- * later task builds.
+ * detalhes" navigates to `/${locale}/projetos/[slug]` (roadmap 4.2), and the
+ * "see all projects" link to the list of every published one (roadmap 4.1).
  */
 export function ProjectsSection({
   content,
@@ -34,9 +32,9 @@ export function ProjectsSection({
 
       <FeaturedProjects content={content} loading={loading} locale={locale} />
 
-      <a className={styles.viewAll} href={`/${locale}/projetos`}>
+      <Link className={styles.viewAll} href={`/${locale}/projetos`}>
         {content.viewAll}
-      </a>
+      </Link>
     </section>
   );
 }

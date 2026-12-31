@@ -1,0 +1,316 @@
+.section {
+  padding: 90px var(--pad-x);
+}
+
+.head {
+  max-width: 520px;
+}
+
+.kicker {
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+
+.heading {
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.hint {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.empty {
+  margin-top: 36px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.controls .filters {
+  margin-top: 0;
+}
+
+.controls {
+  margin-top: 36px;
+}
+
+.filter,
+.pause {
+  border: 0.5px solid var(--line-strong);
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter {
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.filter:not([aria-pressed='true']):hover {
+  border-color: var(--blue-line);
+  color: var(--blue);
+}
+
+.pause {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--ink-soft);
+}
+
+.pause:hover {
+  color: var(--blue);
+}
+
+/* A logo goes from `--outer` on the edge to `--inner` next to the center. */
+.sky {
+  --inner: 58px;
+  --outer: 34px;
+  /* The first ring, as a share of the last, and the room around the last. */
+  --first: 0.3;
+  --room: 4px;
+  position: relative;
+  /* Its own stacking order, so no logo rises above the nav. */
+  isolation: isolate;
+  max-width: 1180px;
+  height: 600px;
+  margin: 28px auto 0;
+}
+
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  --share: calc(1 - (1 - var(--first)) * var(--emphasis));
+  width: calc((100% - var(--outer) - var(--room)) * var(--share));
+  height: calc((100% - var(--outer) - var(--room)) * var(--share));
+  translate: -50% -50%;
+  border: 0.5px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.skill {
+  --size: calc(var(--outer) + (var(--inner) - var(--outer)) * var(--emphasis));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  min-width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  opacity: calc(0.6 + 0.4 * var(--emphasis));
+  transition: opacity 0.25s;
+}
+
+/* A glow behind the logo, stronger toward the center. */
+.skill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--blue-line), transparent);
+  opacity: calc(0.75 * var(--emphasis));
+  pointer-events: none;
+}
+
+.logo {
+  width: var(--size);
+  height: var(--size);
+  object-fit: contain;
+  transition: scale 0.25s;
+}
+
+/* Stands in for a missing logo. */
+.word {
+  font-size: calc(12px + 6px * var(--emphasis));
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.name {
+  position: absolute;
+  top: calc(100% + 8px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.word + .name {
+  display: none;
+}
+
+.skill:focus-visible {
+  z-index: 1;
+  opacity: 1;
+}
+
+.skill:focus-visible .name {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .skill:not(:disabled):hover {
+    z-index: 1;
+    opacity: 1;
+  }
+
+  .skill:not(:disabled):hover .name {
+    opacity: 1;
+  }
+
+  .skill:not(:disabled):hover .logo {
+    scale: 1.12;
+  }
+}
+
+/* Another category's skill stays on its ring, out of the way. */
+.skill:disabled {
+  opacity: 0.12;
+  filter: grayscale(1);
+  cursor: default;
+}
+
+.skill:disabled::before {
+  opacity: 0;
+}
+
+.ghostRing {
+  position: absolute;
+  inset: 19px;
+  border: 0.5px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.ghostRing:nth-child(2) {
+  scale: 0.65;
+}
+
+.ghostRing:nth-child(3) {
+  scale: 0.3;
+}
+
+@media (max-width: 760px) {
+  .section {
+    padding: 56px var(--pad-x);
+  }
+
+  /* One row for as long as it fits, with "pause" always at its far end. */
+  .controls {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 6px;
+  }
+
+  .controls .filters {
+    display: contents;
+  }
+
+  .filter {
+    padding: 0 13px;
+  }
+
+  .pause {
+    margin-left: auto;
+  }
+}
+
+/* One word a line, so it fits inside the first ring. */
+@media (max-width: 900px) {
+  .center {
+    width: min-content;
+  }
+}
+
+/* The orbit takes the whole width of a phone, and everything scales with it. */
+@media (max-width: 600px) {
+  .sky {
+    --inner: 12.4vw;
+    --outer: 9.4vw;
+    --first: 0.38;
+    --room: 22px;
+    height: 128vw;
+    margin: 16px calc(var(--pad-x) * -1) 0;
+    /* The glow of a logo may pass the edge of the screen. */
+    overflow-x: clip;
+  }
+
+  .center {
+    font-size: 5vw;
+  }
+
+  .word {
+    max-width: 20vw;
+    font-size: calc(11px + 5px * var(--emphasis));
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill,
+  .logo,
+  .name {
+    transition: none;
+  }
+}

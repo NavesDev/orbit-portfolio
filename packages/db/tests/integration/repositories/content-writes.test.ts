@@ -118,6 +118,19 @@ describe('writing content', () => {
     expect((await projects().get(id)).title).toEqual(PROJECT.title);
   });
 
+  it('stores, changes and clears the logo of a skill', async () => {
+    const { id } = await skills().create({
+      name: 'Docker',
+      category: 'tooling',
+      imageUrl: '/skills/docker.png',
+    });
+
+    expect((await skills().get(id)).imageUrl).toBe('/skills/docker.png');
+    expect((await skills().update(id, { sortOrder: 3 })).imageUrl).toBe('/skills/docker.png');
+    expect((await skills().update(id, { imageUrl: null })).imageUrl).toBeNull();
+    expect((await skills().get(id)).imageUrl).toBeNull();
+  });
+
   it('reports a taken slug and a taken skill name as conflicts', async () => {
     await projects().create(PROJECT);
     await skill('SQL');
@@ -209,13 +222,37 @@ describe('writing content', () => {
     await skill('Unused');
     const { id } = await timeline().create({ ...ENTRY, skills: [{ skillId, usageNote: null }] });
     const inPublishedUse = async () =>
-      (await new PostgresSkillRepository(pool()).listInPublishedUse()).map((row) => row.name);
+      (await new PostgresSkillRepository(pool()).listPublishedUsage()).map((row) => row.skill.name);
 
     expect(await inPublishedUse()).toEqual([]);
 
     await timeline().update(id, { isPublished: true });
 
     expect(await inPublishedUse()).toEqual(['SQL']);
+  });
+
+  it('lists where a skill is used across both tables, projects first (FR-18)', async () => {
+    const skillId = await skill('SQL');
+    const usageNote = { 'en-US': 'Queries.' };
+    const entry = await timeline().create({ ...ENTRY, skills: [{ skillId, usageNote: null }] });
+    const project = await projects().create({ ...PROJECT, skills: [{ skillId, usageNote }] });
+
+    await timeline().update(entry.id, { isPublished: true });
+    await projects().update(project.id, { isPublished: true });
+
+    const usages = await new PostgresSkillRepository(pool()).listPublishedUsage();
+
+    expect(
+      usages.map((usage) => [
+        usage.skill.name,
+        usage.projectSlug,
+        usage.organization,
+        usage.usageNote?.resolve('en-US') ?? null,
+      ]),
+    ).toEqual([
+      ['SQL', PROJECT.slug, null, 'Queries.'],
+      ['SQL', null, ENTRY.organization, null],
+    ]);
   });
 
   it('creates, publishes and deletes a social link', async () => {

@@ -1,0 +1,112 @@
+/* `margin: auto` centers it; `globals.css` resets every margin to 0. */
+.dialog {
+  margin: auto;
+  width: min(560px, calc(100vw - var(--pad-x) * 2));
+  max-height: 82vh;
+  max-height: 82dvh;
+  border: 0.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgba(25, 25, 24, 0.4);
+}
+
+/* Stays in reach while a long list scrolls. */
+.header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 32px 16px;
+  background: var(--bg);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.usages {
+  list-style: none;
+  padding: 0 32px 16px;
+}
+
+.usage {
+  padding: 16px 0;
+  border-top: 0.5px solid var(--line);
+}
+
+.place {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.name {
+  margin: 3px 0 6px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.name a {
+  color: var(--ink);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.name a:hover,
+.name a:focus-visible {
+  color: var(--blue);
+}
+
+.note {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.close {
+  flex: none;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0.5px solid var(--line-strong);
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.close:hover,
+.close:focus-visible {
+  border-color: var(--blue-line);
+  background: var(--blue-soft);
+}
+
+@media (max-width: 760px) {
+  .header {
+    padding: 20px 24px 14px;
+  }
+
+  .usages {
+    padding: 0 24px 12px;
+  }
+}

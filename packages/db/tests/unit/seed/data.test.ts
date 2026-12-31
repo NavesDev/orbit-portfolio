@@ -97,6 +97,9 @@ describe('seed content', () => {
 
   it('keeps every progress percent in range', () => {
     for (const project of seedContent.projects) {
+      // A project without a percentage shows no bar.
+      if (project.progressPercent === null) continue;
+
       expect(project.progressPercent).toBeGreaterThanOrEqual(0);
       expect(project.progressPercent).toBeLessThanOrEqual(100);
     }

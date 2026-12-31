@@ -6,6 +6,7 @@ import { ClosingSection } from '../../components/footer/closing-section';
 import { ContactLinksProvider, LiveSocialLinks } from '../../components/footer/contact-links';
 import { Hero } from '../../components/hero/hero';
 import { ProjectsSection } from '../../components/projects/projects-section';
+import { SkillsSection } from '../../components/skills/skills-section';
 import { TimelineSection } from '../../components/timeline/timeline-section';
 import { CloudDrift } from '../../components/ui/cloud-drift';
 import { getContent } from '../../content/index';
@@ -19,7 +20,6 @@ import { AVAILABLE_FOR_WORK } from '../../content/site';
  * sections themselves read nothing — which is what lets them be tested without
  * a locale, a constant or a date.
  *
- * The skills section arrives in its own sprint-1 task.
  * The cloud band is here because it belongs to the page's chrome, not to a
  * section, and it sits directly under the hero — where `CloudDrift`'s own
  * doc has always placed it — rather than above the stat band.
@@ -47,6 +47,7 @@ export default async function HomePage({
         <CloudDrift />
         <ProjectsSection content={content.projects} loading={content.loading} locale={locale} />
         <TimelineSection content={content.timeline} loading={content.loading} locale={locale} />
+        <SkillsSection content={content.skills} loading={content.loading} locale={locale} />
         <StatBand content={content.band} loading={content.loading} locale={locale} />
         <ClosingSection content={content.closing} />
       </main>

@@ -106,8 +106,7 @@ database.
 | `ListProjects(locale)` | `/projetos` | All published |
 | `GetProjectBySlug(slug, locale)` | Project deep link | One project, or not found |
 | `GetTimeline(locale, { featuredOnly })` | Home, timeline section | Entries with their skills |
-| `GetSkillGraph(locale)` | Home, skills orbit | Skills grouped by category |
-| `GetSkillUsage(skillId, locale)` | Skill modal | Union of project and timeline usage notes |
+| `ListSkills(locale)` | Home, skills orbit and skill modal | Skills in published use, most used first, each with its projects and timeline entries |
 | `ListSocialLinks()` | Footer | Published, ordered. No locale — nothing here is translated. |
 
 ### Deliverables
@@ -152,7 +151,7 @@ chosen so that something is visible early and the hardest piece is not last:
 | 3.4 | Footer, social links | Smallest end-to-end slice: database → page |
 | 3.5 | Projects section + cards | Data-driven; "ver detalhes" links to 4.2's page, pulled forward (sprint-01.md U-7) |
 | 3.6 | Timeline + spine fill + expand toggle | |
-| 3.7 | Skills orbit + skill modal | Canvas, hit testing, `GetSkillUsage` |
+| 3.7 | Skills orbit + skill modal | ✅ Done. Skills as buttons with their logo, `ListSkills` |
 | 3.8 | Stat band | Live counts through `DeveloperStatsProvider`; a placeholder, not a stand-in, when there are none |
 | 3.9 | Scroll behaviours consolidated into one hook | Replaces the prototype's four listeners |
 
@@ -178,17 +177,13 @@ chosen so that something is visible early and the hardest piece is not last:
 
 | # | Route | Content |
 | --- | --- | --- |
-| 4.1 | `/[locale]/projetos` | All published projects, `ListProjects(locale)` |
+| 4.1 | `/[locale]/projetos` | ✅ Done — all published projects, `ListProjects(locale)` |
 | 4.2 | `/[locale]/projetos/[slug]` | ✅ Done in sprint 1, task 5 (U-7) — `GetProjectBySlug(slug, locale)` |
 | 4.3 | `not-found.tsx` | ✅ Done alongside 4.2 — `[locale]/not-found.tsx`, in the requested locale |
 
-Only 4.1 remains: the project list page. Nothing in the UI links to an
-unfeatured project yet, so it has no visitor-facing gap to close until this
-phase actually starts.
-
 ### Exit criteria
 
-- "Ver todos os projetos" navigates to `/projetos`.
+- "Ver todos os projetos" navigates to `/projetos`. ✅ (4.1)
 - A project is reachable and shareable by URL. ✅ (4.2)
 - An unpublished or unknown slug returns 404, not an empty page. ✅ (4.3)
 - The same `slug` resolves in both locales (FR-36). ✅ (4.2)

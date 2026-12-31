@@ -20,6 +20,7 @@ export type LocalizedList = Record<Locale, string[]>;
 export interface SeedSkill {
   name: string;
   category: 'frontend' | 'backend' | 'tooling' | 'data';
+  imageUrl?: string;
   sortOrder: number;
 }
 
@@ -36,7 +37,8 @@ export interface SeedProject {
   imageUrls: readonly string[];
   repoUrl: string | null;
   liveUrl: string | null;
-  progressPercent: number;
+  /** `null` shows no progress bar. */
+  progressPercent: number | null;
   startedOn: string;
   endedOn: string | null;
   isFeatured: boolean;
@@ -116,38 +118,158 @@ function surface(colour: string): string {
 export const seedContent: SeedContent = {
   skills: [
     // frontend
-    { name: 'HTML', category: 'frontend', sortOrder: 0 },
-    { name: 'CSS', category: 'frontend', sortOrder: 1 },
-    { name: 'JavaScript', category: 'frontend', sortOrder: 2 },
-    { name: 'TypeScript', category: 'frontend', sortOrder: 3 },
-    { name: 'React', category: 'frontend', sortOrder: 4 },
-    { name: 'Next.js', category: 'frontend', sortOrder: 5 },
+    { name: 'HTML', category: 'frontend', imageUrl: '/skills/html.png', sortOrder: 0 },
+    { name: 'CSS', category: 'frontend', imageUrl: '/skills/css.png', sortOrder: 1 },
+    { name: 'JavaScript', category: 'frontend', imageUrl: '/skills/javascript.png', sortOrder: 2 },
+    { name: 'TypeScript', category: 'frontend', imageUrl: '/skills/typescript.png', sortOrder: 3 },
+    { name: 'React', category: 'frontend', imageUrl: '/skills/react.png', sortOrder: 4 },
+    { name: 'Next.js', category: 'frontend', imageUrl: '/skills/next-js.png', sortOrder: 5 },
     { name: 'FreeMarker', category: 'frontend', sortOrder: 6 },
     // backend
-    { name: 'Java', category: 'backend', sortOrder: 0 },
+    { name: 'Java', category: 'backend', imageUrl: '/skills/java.png', sortOrder: 0 },
     { name: 'Liferay', category: 'backend', sortOrder: 1 },
-    { name: 'Hibernate', category: 'backend', sortOrder: 2 },
-    { name: 'Ruby on Rails', category: 'backend', sortOrder: 3 },
-    { name: 'Python', category: 'backend', sortOrder: 4 },
-    { name: 'Node.js', category: 'backend', sortOrder: 5 },
+    { name: 'Hibernate', category: 'backend', imageUrl: '/skills/hibernate.png', sortOrder: 2 },
+    { name: 'Ruby on Rails', category: 'backend', imageUrl: '/skills/ruby-on-rails.png', sortOrder: 3 },
+    { name: 'Python', category: 'backend', imageUrl: '/skills/python.png', sortOrder: 4 },
+    { name: 'Node.js', category: 'backend', imageUrl: '/skills/node-js.png', sortOrder: 5 },
     // data
-    { name: 'SQL', category: 'data', sortOrder: 0 },
-    { name: 'PostgreSQL', category: 'data', sortOrder: 1 },
-    { name: 'Groovy', category: 'data', sortOrder: 2 },
-    { name: 'RAG', category: 'data', sortOrder: 3 },
+    { name: 'SQL', category: 'data', imageUrl: '/skills/sql.png', sortOrder: 0 },
+    { name: 'PostgreSQL', category: 'data', imageUrl: '/skills/postgresql.png', sortOrder: 1 },
+    { name: 'Groovy', category: 'data', imageUrl: '/skills/groovy.png', sortOrder: 2 },
     // tooling
-    { name: 'Git', category: 'tooling', sortOrder: 0 },
-    { name: 'GitLab', category: 'tooling', sortOrder: 1 },
-    { name: 'CI/CD', category: 'tooling', sortOrder: 2 },
-    { name: 'JUnit', category: 'tooling', sortOrder: 3 },
-    { name: 'TDD', category: 'tooling', sortOrder: 4 },
-    { name: 'Selenium', category: 'tooling', sortOrder: 5 },
-    { name: 'Claude Code', category: 'tooling', sortOrder: 6 },
-    { name: 'Docker', category: 'tooling', sortOrder: 7 },
-    { name: 'Vercel', category: 'tooling', sortOrder: 8 },
+    { name: 'Git', category: 'tooling', imageUrl: '/skills/git.png', sortOrder: 0 },
+    { name: 'GitLab', category: 'tooling', imageUrl: '/skills/gitlab.png', sortOrder: 1 },
+    { name: 'CI/CD', category: 'tooling', imageUrl: '/skills/ci-cd.png', sortOrder: 2 },
+    { name: 'JUnit', category: 'tooling', imageUrl: '/skills/junit.png', sortOrder: 3 },
+    { name: 'TDD', category: 'tooling', imageUrl: '/skills/tdd.png', sortOrder: 4 },
+    { name: 'Selenium', category: 'tooling', imageUrl: '/skills/selenium.png', sortOrder: 5 },
+    { name: 'Claude Code', category: 'tooling', imageUrl: '/skills/claude-code.png', sortOrder: 6 },
+    { name: 'Docker', category: 'tooling', imageUrl: '/skills/docker.png', sortOrder: 7 },
+    { name: 'Vercel', category: 'tooling', imageUrl: '/skills/vercel.png', sortOrder: 8 },
   ],
 
   projects: [
+    {
+      slug: 'alfred',
+      title: { 'pt-BR': 'Alfred', 'en-US': 'Alfred' },
+      category: {
+        'pt-BR': 'Assistente de voz com IA',
+        'en-US': 'AI voice assistant',
+      },
+      description: {
+        'pt-BR': [
+          'Assistente de voz que coordena vários agentes de IA em paralelo, cada um no seu projeto, e conta em voz alta o que ficou pronto.',
+          '',
+          '- **Voz na própria máquina:** a ativação, a transcrição e a fala são locais. Só o raciocínio usa a nuvem.',
+          '- **Agentes em paralelo:** cada sessão do Claude Code trabalha em um projeto e em uma git worktree só dela.',
+          '- **Apresentação dos resultados:** a sessão entrega um relatório e os arquivos, que abrem em tela grande quando pedidos.',
+          '- **Seguro por padrão:** o agente principal não tem terminal nem ferramentas de edição.',
+        ].join('\n'),
+        'en-US': [
+          'A voice assistant that coordinates several AI agents in parallel, each on its own project, and says out loud what is done.',
+          '',
+          '- **Voice on the machine itself:** wake word, transcription and speech are local. Only the reasoning uses the cloud.',
+          '- **Agents in parallel:** each Claude Code session works on one project, in a git worktree of its own.',
+          '- **Results presented:** a session delivers a report and its files, which open full size on request.',
+          '- **Safe by default:** the main agent has no shell and no editing tools.',
+        ].join('\n'),
+      },
+      tags: {
+        'pt-BR': ['Python', 'FastAPI', 'Claude Agent SDK', 'Whisper', 'React', 'Tauri'],
+        'en-US': ['Python', 'FastAPI', 'Claude Agent SDK', 'Whisper', 'React', 'Tauri'],
+      },
+      imageUrls: ['/projects/alfred.webp', '/projects/alfred-2.webp', '/projects/alfred-3.webp'],
+      visualSvg: null,
+      repoUrl: 'https://github.com/NavesDev/AlfredAgent',
+      liveUrl: null,
+      progressPercent: null,
+      startedOn: '2026-10-01',
+      endedOn: null,
+      isFeatured: true,
+      isPublished: true,
+      sortOrder: 0,
+      skills: {
+        Python: {
+          'pt-BR': 'Servidor em FastAPI: escuta, transcreve, decide quem atende o pedido e coordena as sessões.',
+          'en-US': 'A FastAPI server that listens, transcribes, decides who takes the request and coordinates the sessions.',
+        },
+        'Claude Code': {
+          'pt-BR': 'Cada sessão é um agente do Claude Code, aberto e acompanhado pelo Claude Agent SDK.',
+          'en-US': 'Each session is a Claude Code agent, opened and followed through the Claude Agent SDK.',
+        },
+        React: {
+          'pt-BR': 'Painel das sessões, dos projetos e dos resultados, usado também pelo aplicativo de desktop.',
+          'en-US': 'The panel for sessions, projects and results, which the desktop app also uses.',
+        },
+        TypeScript: {
+          'pt-BR': 'Todo o painel, incluindo os eventos em tempo real que chegam do servidor.',
+          'en-US': 'The whole panel, including the real-time events that arrive from the server.',
+        },
+      },
+    },
+    {
+      slug: 'recurve',
+      title: { 'pt-BR': 'Recurve', 'en-US': 'Recurve' },
+      category: { 'pt-BR': 'Cobrança recorrente', 'en-US': 'Recurring billing' },
+      description: {
+        'pt-BR': [
+          'Motor de cobrança recorrente que reúne planos, assinantes e pagamentos, com um painel para quem opera.',
+          '',
+          '- **Pagamentos pelo Asaas:** os avisos chegam por webhook, e o operador também pode sincronizar manualmente.',
+          '- **Controle de concorrência:** duas alterações no mesmo pagamento não se sobrescrevem.',
+          '- **Permissões por ação:** cada operador só acessa o que a sua permissão libera.',
+          '- **API documentada:** contrato em OpenAPI, com testes unitários e de integração.',
+        ].join('\n'),
+        'en-US': [
+          'A recurring billing engine that brings plans, subscribers and payments together, with a panel for its operators.',
+          '',
+          '- **Payments through Asaas:** notices arrive by webhook, and an operator can also synchronize manually.',
+          '- **Concurrency control:** two changes to the same payment do not overwrite each other.',
+          '- **Permissions per action:** each operator reaches only what their permission allows.',
+          '- **A documented API:** an OpenAPI contract, with unit and integration tests.',
+        ].join('\n'),
+      },
+      tags: {
+        'pt-BR': ['Java', 'Spring Boot', 'PostgreSQL', 'Elasticsearch', 'React'],
+        'en-US': ['Java', 'Spring Boot', 'PostgreSQL', 'Elasticsearch', 'React'],
+      },
+      imageUrls: ['/projects/recurve.webp', '/projects/recurve-2.webp', '/projects/recurve-3.webp'],
+      visualSvg: null,
+      repoUrl: 'https://github.com/NavesDev/recurve',
+      liveUrl: null,
+      progressPercent: null,
+      startedOn: '2026-09-14',
+      endedOn: null,
+      isFeatured: true,
+      isPublished: true,
+      sortOrder: 1,
+      skills: {
+        Java: {
+          'pt-BR': 'Servidor em Spring Boot, dividido em camadas e por funcionalidade.',
+          'en-US': 'A Spring Boot server, split into layers and by feature.',
+        },
+        Hibernate: {
+          'pt-BR': 'Mapeamento das entidades e bloqueio otimista nos pagamentos.',
+          'en-US': 'Entity mapping, and optimistic locking on payments.',
+        },
+        PostgreSQL: {
+          'pt-BR': 'Banco principal, com o esquema versionado por migrations do Flyway.',
+          'en-US': 'The main database, with its schema versioned by Flyway migrations.',
+        },
+        React: {
+          'pt-BR': 'Painel em que os operadores cuidam de planos, assinantes e pagamentos.',
+          'en-US': 'The panel where operators manage plans, subscribers and payments.',
+        },
+        JUnit: {
+          'pt-BR': 'Testes unitários e de integração do servidor.',
+          'en-US': 'Unit and integration tests of the server.',
+        },
+        Docker: {
+          'pt-BR': 'PostgreSQL e Elasticsearch locais, com Docker Compose.',
+          'en-US': 'Local PostgreSQL and Elasticsearch, with Docker Compose.',
+        },
+      },
+    },
     {
       slug: 'orbit-portfolio',
       title: { 'pt-BR': 'Orbit Portfolio', 'en-US': 'Orbit Portfolio' },
@@ -199,9 +321,9 @@ export const seedContent: SeedContent = {
       progressPercent: 100,
       startedOn: '2026-08-08',
       endedOn: null,
-      isFeatured: true,
+      isFeatured: false,
       isPublished: true,
-      sortOrder: 0,
+      sortOrder: 3,
       skills: {
         'Next.js': {
           'pt-BR':
@@ -279,23 +401,23 @@ export const seedContent: SeedContent = {
       },
       description: {
         'pt-BR': [
-          'Monorepo de um sistema operacional pessoal com IA: chat, painéis, metas e gestão financeira em um só lugar.',
+          'Sistema pessoal com IA que começa pelas finanças: você conversa, e ele registra, busca e organiza os gastos.',
           '',
-          '- **Chat com recuperação de contexto** sobre os próprios dados do usuário, em vez de respostas genéricas.',
-          '- **Painéis e metas** que leem do mesmo modelo de dados que o módulo financeiro.',
-          '- **Monorepo** para manter domínios separados sem fragmentar o histórico.',
+          '- **Chat que age:** o pedido em linguagem natural vira uma ação no banco, como buscar, registrar, editar ou apagar um gasto.',
+          '- **Orçamento por categoria:** o limite de cada categoria aparece ao lado do que já foi gasto.',
+          '- **Monorepo:** o aplicativo, o painel web e a API ficam juntos, com tipos e utilitários compartilhados.',
         ].join('\n'),
         'en-US': [
-          'A monorepo for an AI personal operating system: chat, dashboards, goals and financial management in one place.',
+          'A personal AI system that starts with finances: you talk to it, and it records, finds and organizes your expenses.',
           '',
-          '- **Retrieval-backed chat** over the user’s own data instead of generic answers.',
-          '- **Dashboards and goals** reading from the same data model as the finance module.',
-          '- **A monorepo** to keep the domains separate without fragmenting the history.',
+          '- **A chat that acts:** a request in plain language becomes an action on the database, such as finding, recording, editing or deleting an expense.',
+          '- **Budgets per category:** each category shows its limit next to what was already spent.',
+          '- **A monorepo:** the app, the web dashboard and the API live together, with shared types and utilities.',
         ].join('\n'),
       },
       tags: {
-        'pt-BR': ['Ruby on Rails', 'Python', 'RAG', 'Finanças pessoais', 'Monorepo'],
-        'en-US': ['Ruby on Rails', 'Python', 'RAG', 'Personal finance', 'Monorepo'],
+        'pt-BR': ['React Native', 'Expo', 'Ruby on Rails', 'PostgreSQL', 'OpenAI API', 'Monorepo'],
+        'en-US': ['React Native', 'Expo', 'Ruby on Rails', 'PostgreSQL', 'OpenAI API', 'Monorepo'],
       },
       // The repository's own identity, not an invented one: `DESIGN.md` names
       // the system "Quiet Luxury Financial AI" — champagne line work on
@@ -325,41 +447,27 @@ export const seedContent: SeedContent = {
       endedOn: null,
       isFeatured: true,
       isPublished: true,
-      sortOrder: 1,
+      sortOrder: 2,
       skills: {
         'Ruby on Rails': {
-          'pt-BR':
-            'Carrega o núcleo da aplicação — modelos, autenticação e as telas de painéis, metas e finanças.',
-          'en-US': 'Carries the application core — models, authentication and the dashboard, goals and finance screens.',
+          'pt-BR': 'API com autenticação, finanças e o chat, que valida e executa as ações pedidas ao modelo.',
+          'en-US': 'The API: authentication, finances, and the chat, which validates and runs the actions the model asks for.',
         },
-        Python: {
-          'pt-BR':
-            'Serviços de IA fora do monólito: preparo de conteúdo, geração de embeddings e as rotinas que alimentam o chat.',
-          'en-US': 'AI services outside the monolith: content preparation, embedding generation and the routines that feed the chat.',
-        },
-        RAG: {
-          'pt-BR':
-            'O chat responde a partir dos dados do próprio usuário: o contexto é recuperado antes da geração, em vez de confiar na memória do modelo.',
-          'en-US': 'The chat answers from the user’s own data: context is retrieved before generation instead of trusting the model’s memory.',
+        React: {
+          'pt-BR': 'Aplicativo em React Native com Expo e painel web com Vite.',
+          'en-US': 'The mobile app in React Native with Expo, and the web dashboard with Vite.',
         },
         PostgreSQL: {
-          'pt-BR':
-            'Base única para os módulos de metas, painéis e finanças, mais o índice vetorial que o chat consulta.',
-          'en-US': 'A single store for the goals, dashboard and finance modules, plus the vector index the chat queries.',
-        },
-        SQL: {
-          'pt-BR':
-            'Consultas de agregação por período para os painéis financeiros, escritas à mão onde o ORM ficava lento.',
-          'en-US': 'Period aggregation queries behind the financial dashboards, hand-written where the ORM was slow.',
+          'pt-BR': 'Guarda usuários, gastos, categorias e orçamentos.',
+          'en-US': 'Stores users, expenses, categories and budgets.',
         },
         TypeScript: {
           'pt-BR': 'Camada de interface e os tipos compartilhados entre os pacotes do monorepo.',
           'en-US': 'The interface layer and the types shared across the monorepo’s packages.',
         },
         Docker: {
-          'pt-BR':
-            'Sobe banco e serviços de IA juntos, para que o ambiente local não dependa do que cada máquina tem instalado.',
-          'en-US': 'Brings up the database and the AI services together, so the local environment does not depend on what each machine happens to have installed.',
+          'pt-BR': 'Ambiente local com Docker Compose e publicação da API em contêiner.',
+          'en-US': 'The local environment with Docker Compose, and the API shipped as a container.',
         },
         Git: {
           'pt-BR': 'Histórico único do monorepo, com commits escopados por módulo.',
@@ -437,9 +545,9 @@ export const seedContent: SeedContent = {
       progressPercent: 80,
       startedOn: '2026-04-28',
       endedOn: null,
-      isFeatured: true,
+      isFeatured: false,
       isPublished: true,
-      sortOrder: 2,
+      sortOrder: 4,
       skills: {
         TypeScript: {
           'pt-BR':
@@ -481,6 +589,25 @@ export const seedContent: SeedContent = {
     {
       kind: 'professional',
       title: {
+        'pt-BR': 'Desenvolvedor Backend Júnior',
+        'en-US': 'Junior Backend Developer',
+      },
+      organization: 'Sea Tecnologia',
+      description: {
+        'pt-BR': 'Contratado depois de um ano de estágio na mesma empresa.',
+        'en-US': 'Hired after a one-year internship at the same company.',
+      },
+      credentialUrl: null,
+      startedOn: '2027-01-01',
+      endedOn: null,
+      isFeatured: true,
+      isPublished: true,
+      sortOrder: 0,
+      skills: {},
+    },
+    {
+      kind: 'professional',
+      title: {
         'pt-BR': 'Estagiário de Desenvolvimento',
         'en-US': 'Software Development Intern',
       },
@@ -509,7 +636,7 @@ export const seedContent: SeedContent = {
       },
       credentialUrl: null,
       startedOn: '2025-12-01',
-      endedOn: null,
+      endedOn: '2026-12-31',
       isFeatured: true,
       isPublished: true,
       sortOrder: 0,

@@ -1,13 +1,14 @@
 import type { Skill } from '../../../domain/entities/skill.ts';
+import type { SkillUsage } from '../../read-models/skill-usage.ts';
 import type { SkillRepository } from '../skill-repository.ts';
 
-/** In-memory `SkillRepository`. `usedIds` are the skills published work uses. */
+/** In-memory `SkillRepository`. `usages` are the rows published work would give. */
 export class FakeSkillRepository implements SkillRepository {
   private readonly skills = new Map<string, Skill>();
 
   constructor(
     skills: readonly Skill[] = [],
-    private readonly usedIds: ReadonlySet<string> = new Set(),
+    private readonly usages: readonly SkillUsage[] = [],
   ) {
     for (const skill of skills) {
       this.skills.set(skill.id, skill);
@@ -18,8 +19,8 @@ export class FakeSkillRepository implements SkillRepository {
     return Promise.resolve([...this.skills.values()]);
   }
 
-  listInPublishedUse(): Promise<Skill[]> {
-    return Promise.resolve([...this.skills.values()].filter((skill) => this.usedIds.has(skill.id)));
+  listPublishedUsage(): Promise<SkillUsage[]> {
+    return Promise.resolve([...this.usages]);
   }
 
   findById(id: string): Promise<Skill | null> {

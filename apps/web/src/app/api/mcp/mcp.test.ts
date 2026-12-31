@@ -112,6 +112,42 @@ describe('the MCP endpoint', () => {
     expect((await call('get_project', { id })).isError).toBe(true);
   });
 
+  it('offers and stores the screenshots of a project', async () => {
+    const { tools } = await (await connect(tokens.full)).listTools();
+    const schemaOf = (name: string) =>
+      JSON.stringify(tools.find((tool) => tool.name === name)?.inputSchema);
+
+    expect(schemaOf('create_project')).toContain('"imageUrls"');
+    expect(schemaOf('update_project')).toContain('"imageUrls"');
+
+    const imageUrls = ['/projects/alfred.webp', '/projects/alfred-2.webp'];
+    const created = await call('create_project', {
+      slug: 'with-images',
+      title: { 'en-US': 'With images' },
+      imageUrls: imageUrls.slice(0, 1),
+    });
+
+    expect(created.data().imageUrls).toEqual(imageUrls.slice(0, 1));
+
+    const { id } = created.data();
+    const edited = await call('update_project', { id, changes: { imageUrls } });
+
+    expect(edited.data().imageUrls).toEqual(imageUrls);
+  });
+
+  it('offers and stores the logo of a skill', async () => {
+    const { tools } = await (await connect(tokens.full)).listTools();
+
+    expect(
+      JSON.stringify(tools.find((tool) => tool.name === 'update_skill')?.inputSchema),
+    ).toContain('"imageUrl"');
+
+    const { id } = (await call('create_skill', { name: 'Docker', category: 'tooling' })).data();
+    const edited = await call('update_skill', { id, changes: { imageUrl: '/skills/docker.png' } });
+
+    expect(edited.data().imageUrl).toBe('/skills/docker.png');
+  });
+
   it('explains a refused value by naming the field', async () => {
     await connect(tokens.full);
 

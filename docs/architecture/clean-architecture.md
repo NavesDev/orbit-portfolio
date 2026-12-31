@@ -49,7 +49,7 @@ src/
     use-cases/
       projects/        ListFeaturedProjects, ListProjects, GetProjectBySlug
       timeline/        GetTimeline
-      skills/          GetSkillGraph, GetSkillUsage
+      skills/          ListSkills
       social/          ListSocialLinks
       content/         ManageProjects, ManageTimeline, ManageSkills,
                        ManageSocialLinks — list, get, create, update, delete
@@ -85,7 +85,7 @@ src/
 | Default ordering | Application specifies, Infrastructure executes | The contract is a use-case concern; the `ORDER BY` is a detail. |
 | Skill usage union across two tables | Application (read model) | A projection across aggregates, driven by what the UI shows. |
 | `uuid`, `varchar(160)`, native enums | Infrastructure | Types the domain never names. |
-| Orbit colors, ring radii, icon rendering | Presentation | Visual decisions keyed off `category`. |
+| Orbit ring, logo size and emphasis | Presentation | Visual decisions that follow from how many published items use the skill (FR-20). |
 | Hero copy, availability boolean | Presentation | Static content, not data. |
 | "years coding", "cups of coffee" | Presentation | Counted from the calendar against a constant in `content/site.ts`. Facts with no system to read them from. |
 | What an unreachable stats provider means | Application (`GetDeveloperStats`) | A policy about what the page owes the visitor, not error handling: no source, no configuration and a nonsensical answer are one fact — this cannot be vouched for — and the use case returns nothing rather than something plausible. How an absent figure looks is presentation's business. |
@@ -131,7 +131,7 @@ way.
 | --- | --- |
 | `ProjectRepository` | `listFeatured`, `listPublished`, `findPublishedBySlug`, `listSkillUsage`, `listAll`, `findById`, `save(project, skills)`, `delete` |
 | `TimelineRepository` | `listPublished(limit, offset)` → `{ entries, total }`, `listSkillNames(entryId)`, `listAll`, `findById`, `save(entry, skills)`, `delete` |
-| `SkillRepository` | `listAll`, `listInPublishedUse`, `findById`, `save`, `delete`; `findUsage(skillId)` with roadmap 3.7 |
+| `SkillRepository` | `listAll`, `listPublishedUsage`, `findById`, `save`, `delete` |
 | `SocialLinkRepository` | `listPublished`, `listAll`, `findById`, `save`, `delete` |
 | `IdGenerator` | `next()` — an id for a new entity, so a use case stays testable |
 | `Clock` | `today()` — deferred, no caller yet. See below. |
@@ -158,7 +158,7 @@ stored. A repository translates the
 two failures only the database can see, a taken unique value and a skill still in
 use, into `ContentConflictError`; a driver error never leaves `packages/db`.
 
-`findUsage` returns a `SkillUsage[]` read model, not entities. Reads and writes
+`listPublishedUsage` returns a `SkillUsage[]` read model, not entities. Reads and writes
 have different shapes; forcing both through one interface is what turns a
 repository into a leaky query builder.
 

@@ -60,7 +60,7 @@ pass before implementation; see [roadmap.md](roadmap.md#phase-6--telemetry-defer
 | Hero headline, tagline, display name | Front end | Fixed copy. Changing it is a redesign, not a data edit. |
 | "Years coding" figure | Front end constant | Derived from a fixed start year. |
 | Stat band (commits, PRs, coffee) | Front end placeholders | Illustrative until wired to the GitHub API. No table needed to hold fake numbers. |
-| Skill orbit colors and ring layout | Front end | Visual decisions, not data. |
+| Skill orbit ring layout | Front end | Derived from how many published items use each skill (FR-20). |
 | Personal profile (full name, bio, location) | Nowhere | Not rendered by any section of the site. |
 | Skill names, organizations, platforms | Database, untranslated | Proper nouns. "Next.js" is "Next.js" in every language. |
 

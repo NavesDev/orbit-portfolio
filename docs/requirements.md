@@ -60,11 +60,11 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 
 | ID | Requirement |
 | --- | --- |
-| FR-16 | MUST render all skills grouped by category. |
+| FR-16 | MUST render every skill that published content uses, and MUST let a visitor filter them by category. |
 | FR-17 | Selecting a skill MUST open a view listing everywhere it was used, with the usage note for each. |
 | FR-18 | Usage MUST span both projects and timeline entries. |
 | FR-19 | MUST be operable by pointer and by touch. |
-| FR-20 | SHOULD render as the orbital canvas of the prototype. |
+| FR-20 | SHOULD render as orbits. The more published projects and timeline entries use a skill, the closer to the center it is; skills with the same count share a ring. A phone MAY merge neighbouring counts into fewer rings, so the logos stay large. A skill SHOULD stand out more the closer it is. Its logo MUST be shown when it has one, and its name otherwise. The motion MUST be possible to pause. |
 
 ### Stat band and footer
 
