@@ -13,14 +13,20 @@ export function ConsentForm({ content }: { readonly content: SiteContent['auth']
   const answer = async (accept: boolean) => {
     setState('busy');
 
-    const { data, error } = await authClient.oauth2.consent({ accept });
+    try {
+      const { data, error } = await authClient.oauth2.consent({ accept });
 
-    if (error !== null) {
+      if (error !== null) {
+        setState('failed');
+        return;
+      }
+
+      window.location.assign(data.url);
+    } catch (cause) {
+      // The client reports a refusal, but throws when there is no connection.
+      console.error('The answer could not reach the server.', cause);
       setState('failed');
-      return;
     }
-
-    window.location.assign(data.url);
   };
 
   return (

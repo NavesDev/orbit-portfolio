@@ -14,13 +14,19 @@ export function SignInButton({ content }: { readonly content: SiteContent['auth'
   const signIn = async () => {
     setState('busy');
 
-    const { error } = await authClient.signIn.social({
-      provider: AUTH_CONSTANTS.GITHUB_PROVIDER,
-      callbackURL: '/',
-      errorCallbackURL: AUTH_CONSTANTS.SIGN_IN_PATH,
-    });
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: AUTH_CONSTANTS.GITHUB_PROVIDER,
+        callbackURL: '/',
+        errorCallbackURL: AUTH_CONSTANTS.SIGN_IN_PATH,
+      });
 
-    if (error !== null) {
+      if (error !== null) {
+        setState('failed');
+      }
+    } catch (cause) {
+      // The client reports a refusal, but throws when there is no connection.
+      console.error('Signing in could not reach the server.', cause);
       setState('failed');
     }
   };
