@@ -1,6 +1,6 @@
 'use client';
 
-import type { SkillCategory, SkillView } from '@portfolio/core';
+import type { SkillView } from '@portfolio/core';
 import { type CSSProperties, useEffect, useRef } from 'react';
 
 import { HOVER_QUERY } from '../../constants/media-queries';
@@ -23,13 +23,17 @@ import styles from './skills-section.module.css';
  */
 export function SkillsOrbit({
   orbit,
-  active,
+  lit,
+  isNaming,
   center,
   isMoving,
   onOpen,
 }: {
   readonly orbit: Orbit;
-  readonly active: SkillCategory | null;
+  /** The skills in reach. The others stay on their rings, faded. */
+  readonly lit: readonly SkillView[];
+  /** Shows the name of every lit skill, not only of the one under the pointer. */
+  readonly isNaming: boolean;
   readonly center: string;
   readonly isMoving: boolean;
   readonly onOpen: (skill: SkillView, trigger: HTMLButtonElement, byPointer: boolean) => void;
@@ -124,7 +128,12 @@ export function SkillsOrbit({
   }, [orbit, isMoving]);
 
   return (
-    <div ref={skyRef} className={styles.sky}>
+    <div
+      ref={skyRef}
+      className={styles.sky}
+      data-naming={isNaming || undefined}
+      style={{ '--scale': orbit.scale } as CSSProperties}
+    >
       {Array.from({ length: orbit.ringCount }, (_, ring) => (
         <span
           key={ring}
@@ -145,7 +154,7 @@ export function SkillsOrbit({
           className={styles.skill}
           aria-label={skill.name}
           style={{ '--emphasis': emphasisOf(ring, orbit.ringCount) } as CSSProperties}
-          disabled={active !== null && skill.category !== active}
+          disabled={!lit.includes(skill)}
           onClick={(event) => {
             // A click made with the keyboard has no click count.
             onOpen(skill, event.currentTarget, event.detail > 0);

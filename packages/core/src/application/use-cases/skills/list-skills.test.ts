@@ -58,10 +58,30 @@ describe('ListSkills', () => {
         name: 'Java',
         category: 'backend',
         imageUrl: null,
+        related: [],
         usages: [
           { title: 'Estagiário', projectSlug: null, organization: 'Acme', note: 'REST endpoints.' },
         ],
       },
+    ]);
+  });
+
+  it('names the related skills in both directions, and leaves out unused ones (FR-46, FR-43)', async () => {
+    const [java, junit, draft] = [skill('Java', 0), skill('JUnit', 1), skill('Draft', 2)];
+    const { skills } = await new ListSkills(
+      new FakeSkillRepository(
+        [draft],
+        [usage(java), usage(junit)],
+        [
+          ['JUnit', 'Java'],
+          ['Java', 'Draft'],
+        ],
+      ),
+    ).execute('en-US');
+
+    expect(skills.map(({ name, related }) => [name, related])).toEqual([
+      ['Java', ['JUnit']],
+      ['JUnit', ['Java']],
     ]);
   });
 });

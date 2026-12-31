@@ -34,11 +34,18 @@ export class ListSkills {
         left.skill.name.localeCompare(right.skill.name),
     );
 
+    const relations = await this.repository.listRelations();
+    const pairs = new Set(relations.flatMap(([one, other]) => [`${one} ${other}`, `${other} ${one}`]));
+
     return {
       skills: skills.map(({ skill, usages }) => ({
         name: skill.name,
         category: skill.category,
         imageUrl: skill.imageUrl?.toString() ?? null,
+        // Looked up among the skills in use, so an unused one never shows (FR-43).
+        related: skills
+          .filter((other) => pairs.has(`${skill.id} ${other.skill.id}`))
+          .map((other) => other.skill.name),
         usages,
       })),
     };

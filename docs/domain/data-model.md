@@ -6,6 +6,7 @@ PostgreSQL. 6 tables, 2 enums, bilingual content.
 | --- | --- |
 | [`social_links`](#1-social_links) | Footer contacts, including e-mail |
 | [`skills`](#2-skills) | Technology taxonomy |
+| [`skill_relations`](#2-skills) | Skill ↔ skill, the ones that go together |
 | [`projects`](#3-projects) | Portfolio work |
 | [`timeline_entries`](#4-timeline_entries) | Professional, academic and certification track |
 | [`project_skill`](#5-project_skill) | Project ↔ skill, with usage note |
@@ -232,6 +233,18 @@ that references it. An orphan skill renders nowhere on its own.
 The ring and the size of a skill are not stored. Both follow from how many
 published items use it (FR-20).
 
+`skill_relations` pairs the skills that go together (FR-46). It has no meaning of
+its own beyond the pair, so it belongs to the skill and is saved with it.
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `skill_id` | `uuid` | no | FK → `skills`, cascade |
+| `related_skill_id` | `uuid` | no | FK → `skills`, cascade |
+
+PK `(skill_id, related_skill_id)`. Index `ix_skill_relations__related_skill`.
+Constraint `ck_skill_relations__order`: `skill_id < related_skill_id`, so a pair
+is stored once and read from both sides.
+
 ---
 
 ## 3. `projects`
@@ -387,8 +400,9 @@ Localized columns come back as `jsonb`; the mapper turns them into
 | --- | --- | --- | --- |
 | `projects` | N ↔ N | `skills` | via `project_skill`; cascade from project, restrict from skill |
 | `timeline_entries` | N ↔ N | `skills` | via `timeline_entry_skill`; same rule |
+| `skills` | N ↔ N | `skills` | via `skill_relations`; cascade from either side |
 
-`social_links` and `skills` have no incoming foreign keys of their own.
+`social_links` has no foreign keys.
 `projects` and `timeline_entries` are independent — a project is not linked to
 the job it was built in, which the current site never displays.
 
@@ -465,6 +479,9 @@ Enums → `is_localized` / `is_localized_array` functions → `social_links` →
 
 The validation functions come before any table that references them in a
 `CHECK`.
+
+`015` adds `skill_relations` and a first set of pairs, for the skills that exist
+when it runs.
 
 `009` replaces both validation functions to move the locale set to
 `('en-US', 'pt-BR')` and the required key to `en-US`. It is a replacement

@@ -44,7 +44,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 36px;
+  margin-top: 16px;
 }
 
 .controls .filters {
@@ -52,7 +52,133 @@
 }
 
 .controls {
+  margin-top: 16px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   margin-top: 36px;
+}
+
+.search {
+  position: relative;
+  flex: 0 1 360px;
+}
+
+.lens,
+.clear svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.lens {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+/* 16px: a smaller field makes iOS zoom the page in. */
+.input {
+  width: 100%;
+  height: 46px;
+  padding: 0 46px 0 44px;
+  border: 0.5px solid var(--line-strong);
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.input::placeholder {
+  color: var(--ink-soft);
+}
+
+.input:focus-visible {
+  border-color: var(--blue);
+  outline: 3px solid var(--blue-soft);
+}
+
+.clear {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--blue);
+}
+
+/* The light part slides under the chosen view. */
+.views {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.views::before {
+  content: '';
+  position: absolute;
+  inset: 3px 50% 3px 3px;
+  border-radius: 21px;
+  background: var(--bg);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--ink) 16%, transparent);
+  transition: translate 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.views:has(.view:last-child[aria-pressed='true'])::before {
+  translate: 100%;
+}
+
+.view {
+  position: relative;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 21px;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.view:hover,
+.view[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.result {
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.result:not(:empty) {
+  margin-top: 24px;
 }
 
 .filter,
@@ -97,7 +223,7 @@
 
 /* A logo goes from `--outer` on the edge to `--inner` next to the center. */
 .sky {
-  --inner: 58px;
+  --inner: 56px;
   --outer: 34px;
   /* The first ring, as a share of the last, and the room around the last. */
   --first: 0.3;
@@ -106,7 +232,7 @@
   /* Its own stacking order, so no logo rises above the nav. */
   isolation: isolate;
   max-width: 1180px;
-  height: 600px;
+  height: 680px;
   margin: 28px auto 0;
 }
 
@@ -135,7 +261,7 @@
 }
 
 .skill {
-  --size: calc(var(--outer) + (var(--inner) - var(--outer)) * var(--emphasis));
+  --size: calc((var(--outer) + (var(--inner) - var(--outer)) * var(--emphasis)) * var(--scale));
   position: absolute;
   top: 50%;
   left: 50%;
@@ -204,6 +330,12 @@
   opacity: 1;
 }
 
+.sky[data-naming] .skill:enabled {
+  z-index: 1;
+  opacity: 1;
+}
+
+.sky[data-naming] .skill:enabled .name,
 .skill:focus-visible .name {
   opacity: 1;
 }
@@ -254,6 +386,14 @@
     padding: 56px var(--pad-x);
   }
 
+  .tools {
+    gap: 10px;
+  }
+
+  .view {
+    padding: 0 13px;
+  }
+
   /* One row for as long as it fits, with "pause" always at its far end. */
   .controls {
     flex-wrap: wrap;
@@ -275,6 +415,13 @@
 }
 
 /* One word a line, so it fits inside the first ring. */
+@media (max-width: 1100px) {
+  .sky {
+    --inner: 44px;
+    --outer: 30px;
+  }
+}
+
 @media (max-width: 900px) {
   .center {
     width: min-content;
@@ -310,7 +457,8 @@
 @media (prefers-reduced-motion: reduce) {
   .skill,
   .logo,
-  .name {
+  .name,
+  .views::before {
     transition: none;
   }
 }

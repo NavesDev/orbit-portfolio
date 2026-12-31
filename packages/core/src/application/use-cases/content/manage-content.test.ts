@@ -180,6 +180,7 @@ describe('ManageSkills', () => {
       name: 'Next.js',
       category: 'frontend',
       imageUrl: null,
+      relatedSkillIds: [],
       sortOrder: 0,
     });
   });
@@ -187,6 +188,21 @@ describe('ManageSkills', () => {
   it('names the rejected field', async () => {
     expect(await rejectedField(skills().create({ name: 'X' }))).toBe('category');
     expect(await rejectedField(skills().create({ category: 'data' }))).toBe('name');
+  });
+
+  it('relates two skills in both directions, and rejects itself and repeats', async () => {
+    const manage = skills();
+    const java = await manage.create({ name: 'Java', category: 'backend' });
+    const junit = await manage.create({
+      name: 'JUnit',
+      category: 'tooling',
+      relatedSkillIds: [java.id],
+    });
+    const relate = (...relatedSkillIds: string[]) => manage.update(java.id, { relatedSkillIds });
+
+    expect((await manage.get(java.id)).relatedSkillIds).toEqual([junit.id]);
+    expect(await rejectedField(relate(java.id))).toBe('relatedSkillIds');
+    expect(await rejectedField(relate(junit.id, junit.id))).toBe('relatedSkillIds');
   });
 
   it('stores a raster logo, and names the field when it is not one', async () => {

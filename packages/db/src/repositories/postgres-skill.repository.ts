@@ -1,7 +1,9 @@
 import {
   ContentConflictError,
+  InvalidContentError,
   LocalizedText,
   type Skill,
+  type SkillRelation,
   type SkillRepository,
   type SkillUsage,
   TITLE_MAX_LENGTH,
@@ -73,24 +75,59 @@ export class PostgresSkillRepository extends BaseRepository implements SkillRepo
     return row === undefined ? null : skillMapper.toDomain(row);
   }
 
-  async save(skill: Skill): Promise<void> {
+  async listRelations(): Promise<SkillRelation[]> {
+    const rows = await this.rows<{ skill_id: string; related_skill_id: string }>(
+      'SELECT skill_id, related_skill_id FROM skill_relations',
+    );
+
+    return rows.map((row) => [row.skill_id, row.related_skill_id]);
+  }
+
+  async listRelatedIds(id: string): Promise<string[]> {
+    const rows = await this.rows<{ id: string }>(
+      `SELECT s.id
+         FROM skill_relations r
+         JOIN skills s ON s.id IN (r.skill_id, r.related_skill_id) AND s.id <> $1
+        WHERE $1 IN (r.skill_id, r.related_skill_id)
+        ${ORDER}`,
+      [id],
+    );
+
+    return rows.map((row) => row.id);
+  }
+
+  /** One statement, so the skill and its relations are written together or not at all. */
+  async save(skill: Skill, relatedIds: readonly string[]): Promise<void> {
     await this.write(
-      `INSERT INTO skills (${COLUMNS})
-            VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (id) DO UPDATE
-              SET name = EXCLUDED.name,
-                  category = EXCLUDED.category,
-                  image_url = EXCLUDED.image_url,
-                  sort_order = EXCLUDED.sort_order,
-                  updated_at = now()`,
+      `WITH incoming AS (
+              SELECT LEAST($1::uuid, id) AS skill_id, GREATEST($1::uuid, id) AS related_skill_id
+                FROM unnest($6::uuid[]) AS id
+            ), saved AS (
+              INSERT INTO skills (${COLUMNS})
+                   VALUES ($1, $2, $3, $4, $5)
+              ON CONFLICT (id) DO UPDATE
+                      SET name = EXCLUDED.name,
+                          category = EXCLUDED.category,
+                          image_url = EXCLUDED.image_url,
+                          sort_order = EXCLUDED.sort_order,
+                          updated_at = now()
+            ), removed AS (
+              DELETE FROM skill_relations
+                    WHERE $1 IN (skill_id, related_skill_id)
+                      AND (skill_id, related_skill_id) NOT IN (TABLE incoming)
+            )
+       INSERT INTO skill_relations (skill_id, related_skill_id)
+            SELECT skill_id, related_skill_id FROM incoming
+       ON CONFLICT DO NOTHING`,
       [
         skill.id,
         skill.name,
         skill.category,
         skill.imageUrl?.toString() ?? null,
         skill.sortOrder,
+        relatedIds,
       ],
-      inUse,
+      () => new InvalidContentError('relatedSkillIds', 'One of these skills does not exist.'),
     );
   }
 

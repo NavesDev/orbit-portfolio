@@ -171,6 +171,7 @@ export type {
 } from './application/ports/content-repository.ts';
 export type { IdGenerator } from './application/ports/id-generator.ts';
 export type { SkillRepository } from './application/ports/skill-repository.ts';
+export type { SkillRelation } from './application/read-models/skill-relation.ts';
 export type { SkillUsage } from './application/read-models/skill-usage.ts';
 export type { SkillLink } from './application/read-models/skill-link.ts';
 export { ManageContent } from './application/use-cases/content/manage-content.ts';

@@ -70,6 +70,7 @@ export interface SeedSocialLink {
 }
 
 export interface SeedContent {
+  skillRelations: [string, string][];
   skills: SeedSkill[];
   projects: SeedProject[];
   timelineEntries: SeedTimelineEntry[];
@@ -146,6 +147,31 @@ export const seedContent: SeedContent = {
     { name: 'Claude Code', category: 'tooling', imageUrl: '/skills/claude-code.png', sortOrder: 6 },
     { name: 'Docker', category: 'tooling', imageUrl: '/skills/docker.png', sortOrder: 7 },
     { name: 'Vercel', category: 'tooling', imageUrl: '/skills/vercel.png', sortOrder: 8 },
+  ],
+
+  /** Pairs that go together, in either order. */
+  skillRelations: [
+    ['Java', 'JUnit'],
+    ['Java', 'Hibernate'],
+    ['Java', 'Liferay'],
+    ['Java', 'Groovy'],
+    ['Liferay', 'FreeMarker'],
+    ['Liferay', 'Groovy'],
+    ['SQL', 'PostgreSQL'],
+    ['SQL', 'Hibernate'],
+    ['HTML', 'CSS'],
+    ['HTML', 'JavaScript'],
+    ['CSS', 'JavaScript'],
+    ['JavaScript', 'TypeScript'],
+    ['JavaScript', 'Node.js'],
+    ['TypeScript', 'React'],
+    ['React', 'Next.js'],
+    ['Next.js', 'Vercel'],
+    ['JUnit', 'TDD'],
+    ['JUnit', 'Selenium'],
+    ['Git', 'GitLab'],
+    ['GitLab', 'CI/CD'],
+    ['Docker', 'CI/CD'],
   ],
 
   projects: [
