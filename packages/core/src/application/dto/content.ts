@@ -52,6 +52,8 @@ export interface SkillContent {
   readonly name: string;
   readonly category: SkillCategory;
   readonly imageUrl: string | null;
+  /** A relation holds in both directions, so editing one skill changes the other. */
+  readonly relatedSkillIds: readonly string[];
   readonly sortOrder: number;
 }
 

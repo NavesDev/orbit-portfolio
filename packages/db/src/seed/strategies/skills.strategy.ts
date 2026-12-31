@@ -20,5 +20,15 @@ export class SkillsSeedStrategy implements SeedStrategy {
         [seedId('skill', skill.name), skill.name, skill.category, skill.imageUrl ?? null, skill.sortOrder],
       );
     }
+
+    for (const [one, other] of seedContent.skillRelations) {
+      // The foreign key rejects a misspelled name: its id belongs to no skill.
+      await client.query(
+        `INSERT INTO skill_relations (skill_id, related_skill_id)
+              VALUES (LEAST($1::uuid, $2::uuid), GREATEST($1::uuid, $2::uuid))
+         ON CONFLICT DO NOTHING`,
+        [seedId('skill', one), seedId('skill', other)],
+      );
+    }
   }
 }

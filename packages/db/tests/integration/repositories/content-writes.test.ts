@@ -131,6 +131,34 @@ describe('writing content', () => {
     expect((await skills().get(id)).imageUrl).toBeNull();
   });
 
+  it('replaces the related skills, seen from both sides', async () => {
+    const [java, junit, liferay] = [await skill('Java'), await skill('JUnit'), await skill('Liferay')];
+    const related = async (id: string) => (await skills().get(id)).relatedSkillIds;
+
+    await skills().update(java, { relatedSkillIds: [junit, liferay] });
+    expect(await related(java)).toEqual([junit, liferay]);
+    expect(await related(junit)).toEqual([java]);
+
+    await skills().update(junit, { sortOrder: 4 });
+    expect(await related(junit)).toEqual([java]);
+
+    await skills().update(junit, { relatedSkillIds: [liferay] });
+    expect(await related(java)).toEqual([liferay]);
+    expect(await related(liferay)).toHaveLength(2);
+
+    await skills().delete(liferay, 'Liferay');
+    expect(await related(java)).toEqual([]);
+  });
+
+  it('rejects a related skill that does not exist, and saves nothing', async () => {
+    const java = await skill('Java');
+
+    await expect(
+      skills().update(java, { name: 'Java 25', relatedSkillIds: [randomUUID()] }),
+    ).rejects.toMatchObject({ field: 'relatedSkillIds' });
+    expect((await skills().get(java)).name).toBe('Java');
+  });
+
   it('reports a taken slug and a taken skill name as conflicts', async () => {
     await projects().create(PROJECT);
     await skill('SQL');

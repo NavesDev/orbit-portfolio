@@ -44,6 +44,7 @@ describe('migrate', () => {
       'project_skill',
       'projects',
       'schema_migrations',
+      'skill_relations',
       'skills',
       'social_links',
       'timeline_entries',
@@ -88,6 +89,7 @@ describe('migrate', () => {
     ).toEqual([
       'ix_project_skill__skill',
       'ix_projects__published_featured_sort',
+      'ix_skill_relations__related_skill',
       'ix_skills__category',
       'ix_social_links__published_sort',
       'ix_timeline_entries__kind',
@@ -113,6 +115,7 @@ describe('migrate', () => {
       'ck_projects__progress_range',
       'ck_projects__tags',
       'ck_projects__title',
+      'ck_skill_relations__order',
       'ck_timeline_entries__date_order',
       'ck_timeline_entries__description',
       'ck_timeline_entries__title',

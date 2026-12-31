@@ -43,7 +43,7 @@ async function insertSkill(name: string): Promise<string> {
 beforeEach(async () => {
   await db
     .pool()
-    .query('TRUNCATE project_skill, timeline_entry_skill, projects, timeline_entries, skills');
+    .query('TRUNCATE project_skill, timeline_entry_skill, projects, timeline_entries, skill_relations, skills');
 });
 
 describe('projects constraints', () => {
