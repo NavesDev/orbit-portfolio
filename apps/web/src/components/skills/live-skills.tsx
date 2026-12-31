@@ -43,6 +43,10 @@ export function LiveSkills({
 function SkillsSkeleton() {
   return (
     <>
+      <div className={styles.tools}>
+        <Skeleton isLoading width="min(360px, 58%)" height="46px" radius="24px" />
+        <Skeleton isLoading width="132px" height="46px" radius="24px" />
+      </div>
       <div className={styles.filters}>
         {FILTERS.map((width, index) => (
           <Skeleton key={index} isLoading width={width} height="44px" radius="24px" />

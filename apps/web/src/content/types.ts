@@ -135,6 +135,21 @@ export interface SiteContent {
   readonly skills: {
     readonly kicker: string;
     readonly heading: string;
+    readonly viewLabel: string;
+    readonly orbitView: string;
+    readonly listView: string;
+    readonly searchLabel: string;
+    /** Shown inside the empty field, which is narrow on a phone. */
+    readonly searchHint: string;
+    readonly clearSearch: string;
+    /** Follows the number of uses, as in "1 use" and "5 uses". */
+    readonly use: string;
+    readonly uses: string;
+    readonly related: string;
+    /** Headings of what a search found, and of the skills related to it. */
+    readonly found: string;
+    readonly relatedToFound: string;
+    readonly notFound: string;
     /** Says what the distance from the center means. */
     readonly hint: string;
     /** What the rings turn around. */

@@ -43,6 +43,56 @@
   object-fit: contain;
 }
 
+.title:focus {
+  outline: none;
+}
+
+.related {
+  padding: 0 32px 20px;
+}
+
+.relatedHeading {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border: 0.5px solid var(--line-strong);
+  border-radius: 20px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--blue-line);
+  background: var(--blue-soft);
+}
+
+.chipLogo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
 .usages {
   list-style: none;
   padding: 0 32px 16px;
@@ -104,6 +154,10 @@
 @media (max-width: 760px) {
   .header {
     padding: 20px 24px 14px;
+  }
+
+  .related {
+    padding: 0 24px 18px;
   }
 
   .usages {

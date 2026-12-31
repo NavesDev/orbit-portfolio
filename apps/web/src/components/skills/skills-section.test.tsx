@@ -10,10 +10,15 @@ import { SkillsSection } from './skills-section';
 
 const { skills: content, loading } = getContent('pt-BR');
 
-const skill = (name: string, category: SkillCategory): SkillView => ({
+const skill = (
+  name: string,
+  category: SkillCategory,
+  related: string[] = [],
+): SkillView => ({
   name,
   category,
   imageUrl: null,
+  related,
   usages: [
     { title: 'Recurve', projectSlug: 'recurve', organization: null, note: 'Servidor em camadas.' },
     { title: 'Estagiário', projectSlug: null, organization: 'Sea Tecnologia', note: null },
@@ -187,6 +192,85 @@ describe('SkillsSection', () => {
 
     expect(requestAnimationFrame).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: content.pause })).not.toBeInTheDocument();
+  });
+
+  describe('the list (FR-45, FR-46)', () => {
+    const LISTED = [
+      skill('Java', 'backend', ['JUnit']),
+      skill('React', 'frontend'),
+      skill('JUnit', 'tooling', ['Java']),
+    ];
+
+    const openList = async () => {
+      renderSection(LISTED);
+      await screen.findByRole('button', { name: 'Java' });
+      await userEvent.click(filter(content.listView));
+    };
+
+    const rowsOf = (group: string) =>
+      within(screen.getByRole('region', { name: group }))
+        .getAllByRole('button')
+        .map((row) => row.getAttribute('aria-label'));
+
+    it('names every skill, grouped by category, and opens the same dialog', async () => {
+      await openList();
+
+      expect(rowsOf(content.categoryLabels.backend)).toEqual(['Java, 2 usos']);
+      expect(rowsOf(content.categoryLabels.tooling)).toEqual(['JUnit, 2 usos']);
+      expect(screen.queryByRole('button', { name: content.pause })).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: /^Java/ }));
+
+      expect(screen.getByRole('dialog', { name: 'Java' })).toBeInTheDocument();
+    });
+
+    it('finds by name, and adds what goes with it', async () => {
+      await openList();
+      await userEvent.type(screen.getByRole('textbox', { name: content.searchLabel }), 'java');
+
+      expect(rowsOf(content.found)).toEqual(['Java, 2 usos']);
+      expect(rowsOf(content.relatedToFound)).toEqual(['JUnit, 2 usos']);
+
+      await userEvent.click(filter(content.clearSearch));
+
+      expect(rowsOf(content.categoryLabels.frontend)).toEqual(['React, 2 usos']);
+    });
+
+    it('moves from a skill to a related one, and back to where it started', async () => {
+      await openList();
+      const java = screen.getByRole('button', { name: /^Java/ });
+
+      await userEvent.click(java);
+      await userEvent.click(
+        within(screen.getByRole('list', { name: content.related })).getByRole('button', {
+          name: 'JUnit',
+        }),
+      );
+
+      const dialog = screen.getByRole('dialog', { name: 'JUnit' });
+
+      expect(within(dialog).getByRole('heading', { name: 'JUnit' })).toHaveFocus();
+
+      await userEvent.click(within(dialog).getByRole('button', { name: content.closeModal }));
+
+      expect(java).toHaveFocus();
+    });
+  });
+
+  it('searches the orbit too, and says when nothing matches', async () => {
+    renderSection();
+    await screen.findByRole('button', { name: 'Java' });
+    const field = screen.getByRole('textbox', { name: content.searchLabel });
+
+    await userEvent.type(field, 'rea');
+
+    expect(filter('React')).toBeEnabled();
+    expect(filter('Java')).toBeDisabled();
+    expect(screen.queryByText(content.notFound)).not.toBeInTheDocument();
+
+    await userEvent.type(field, 'zz');
+
+    expect(screen.getByText(content.notFound)).toHaveRole('status');
   });
 
   it('says so when no skill is published', async () => {
