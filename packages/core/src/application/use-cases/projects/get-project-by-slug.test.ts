@@ -71,6 +71,16 @@ describe('GetProjectBySlug', () => {
     expect(detail).toBeNull();
   });
 
+  it('never sends the store a slug no project could have', async () => {
+    const repository = new FakeProjectRepository([project()]);
+    /* PostgreSQL raises an error for this character instead of finding nothing. */
+    repository.findPublishedBySlug = () => Promise.reject(new Error('invalid byte sequence'));
+
+    expect(await new GetProjectBySlug(repository).execute('\u0000', 'en-US')).toEqual({
+      detail: null,
+    });
+  });
+
   it('resolves a field with no pt-BR translation to its en-US text (FR-34)', async () => {
     const { detail } = await useCase([
       project({ title: LocalizedText.create({ 'en-US': 'English only' }, 160) }),
