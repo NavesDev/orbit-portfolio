@@ -9,7 +9,7 @@ import { Url } from './url.ts';
  *
  * A path keeps working on every host the site runs on. A URL lets the author
  * publish an image without a deployment. Anything that is not a valid path is
- * held to `Url`'s rules and fails with its error.
+ * held to `Url`'s rules and fails with its error. Neither may be an SVG file.
  */
 export class ImageUrl {
   private constructor(private readonly value: string) {}
@@ -23,7 +23,16 @@ export class ImageUrl {
       }
     }
 
-    return new ImageUrl(Url.create(value).toString());
+    const url = Url.create(value).toString();
+
+    if (IMAGE_URL_CONSTANTS.SVG_PATHNAME_PATTERN.test(new URL(url).pathname)) {
+      throw new InvalidUrlError(
+        URL_VIOLATIONS.SVG_NOT_ALLOWED,
+        'An image must be a raster file, not an SVG.',
+      );
+    }
+
+    return new ImageUrl(url);
   }
 
   /** An ordered list without repeats: the same image twice is an authoring mistake. */

@@ -6,6 +6,7 @@ export const URL_VIOLATIONS = {
   OVER_BUDGET: 'over-budget',
   NOT_ABSOLUTE: 'not-absolute',
   SCHEME_NOT_ALLOWED: 'scheme-not-allowed',
+  SVG_NOT_ALLOWED: 'svg-not-allowed',
   NOT_A_LIST: 'not-a-list',
   TOO_MANY: 'too-many',
   REPEATED: 'repeated',

@@ -6,5 +6,8 @@
  */
 export const SITE_PATH_PATTERN = /^(?:\/[a-z0-9][a-z0-9._-]*)+\.(?:avif|jpe?g|png|webp)$/i;
 
+/** An SVG on another host. A URL without an extension may still be an image, so it is allowed. */
+export const SVG_PATHNAME_PATTERN = /\.svgz?$/i;
+
 /** How many screenshots one project may hold. `ck_projects__image_urls` repeats it. */
 export const LIST_MAX_ITEMS = 8;

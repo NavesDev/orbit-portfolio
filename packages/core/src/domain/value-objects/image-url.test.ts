@@ -16,6 +16,7 @@ describe('ImageUrl', () => {
     ['a parent segment', '/projects/../secret.png'],
     ['a relative path', 'projects/navi.webp'],
     ['an SVG file', '/projects/navi.svg'],
+    ['an SVG URL', 'https://example.com/shot.SVG?v=2'],
     ['a path that is not an image', '/projects/navi'],
     ['http', 'http://example.com/x.png'],
     ['javascript', 'javascript:alert(1)'],
