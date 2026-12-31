@@ -1,0 +1,141 @@
+import {
+  type ContentPatch,
+  ContentNotFoundError,
+  InvalidContentError,
+  ManageProjects,
+  ManageSkills,
+  ManageSocialLinks,
+  ManageTimeline,
+  type Stored,
+} from '@portfolio/core';
+import {
+  getPool,
+  PostgresProjectRepository,
+  PostgresSkillRepository,
+  PostgresSocialLinkRepository,
+  PostgresTimelineRepository,
+} from '@portfolio/db';
+import { revalidateTag } from 'next/cache';
+import { z } from 'zod';
+
+import * as CACHE_CONSTANTS from './constants/cache';
+import * as CONTENT_SCHEMAS from './schemas';
+
+type Resource = keyof typeof CACHE_CONSTANTS.TAGS;
+
+/** What the use cases of every resource have in common. */
+interface ContentManager<Content extends object> {
+  list(): Promise<Stored<Content>[]>;
+  get(id: string): Promise<Stored<Content>>;
+  create(patch: ContentPatch<Content>): Promise<Stored<Content>>;
+  update(id: string, patch: ContentPatch<Content>): Promise<Stored<Content>>;
+  delete(id: string, confirmation: string): Promise<Stored<Content>>;
+}
+
+interface StoredItem {
+  readonly id: string;
+}
+
+/**
+ * One resource as the author's clients edit it. Input is `unknown` on purpose:
+ * it is checked here, so neither HTTP nor MCP can forget to.
+ */
+export interface ManagedResource {
+  readonly create: { readonly schema: z.ZodObject; run(input: unknown): Promise<StoredItem> };
+  readonly update: {
+    readonly schema: z.ZodObject;
+    run(id: string, input: unknown): Promise<StoredItem>;
+  };
+  list(): Promise<readonly StoredItem[]>;
+  get(id: string): Promise<StoredItem>;
+  delete(id: string, confirmation: string): Promise<StoredItem>;
+}
+
+const ids = { next: () => crypto.randomUUID() };
+
+/**
+ * The composition root for writing, shared by the admin API and the MCP tools.
+ *
+ * The list after each name is what a write makes stale. A project or timeline
+ * entry decides which skills are public (FR-43), and both show skill names.
+ */
+export const MANAGED_CONTENT: Readonly<Record<Resource, ManagedResource>> = {
+  projects: managed(
+    ['projects', 'skills'],
+    CONTENT_SCHEMAS.PROJECT,
+    () => new ManageProjects(new PostgresProjectRepository(getPool()), ids),
+  ),
+  timeline: managed(
+    ['timeline', 'skills'],
+    CONTENT_SCHEMAS.TIMELINE_ENTRY,
+    () => new ManageTimeline(new PostgresTimelineRepository(getPool()), ids),
+  ),
+  skills: managed(
+    ['skills', 'projects', 'timeline'],
+    CONTENT_SCHEMAS.SKILL,
+    () => new ManageSkills(new PostgresSkillRepository(getPool()), ids),
+  ),
+  'social-links': managed(
+    ['social-links'],
+    CONTENT_SCHEMAS.SOCIAL_LINK,
+    () => new ManageSocialLinks(new PostgresSocialLinkRepository(getPool()), ids),
+  ),
+};
+
+export function findManagedResource(name: string): ManagedResource | null {
+  return Object.hasOwn(MANAGED_CONTENT, name) ? MANAGED_CONTENT[name as Resource] : null;
+}
+
+function managed<Content extends object>(
+  stale: readonly Resource[],
+  schemas: CONTENT_SCHEMAS.ContentSchemas<ContentPatch<Content>>,
+  manager: () => ContentManager<Content>,
+): ManagedResource {
+  /** Expires the cache only once the write has succeeded. */
+  const written = async (item: Promise<StoredItem>): Promise<StoredItem> => {
+    const result = await item;
+
+    for (const resource of stale) {
+      revalidateTag(CACHE_CONSTANTS.TAGS[resource], { expire: 0 });
+    }
+
+    return result;
+  };
+
+  return {
+    list: () => manager().list(),
+    get: async (id) => manager().get(checkId(id)),
+    create: {
+      schema: schemas.create,
+      run: async (input) => written(manager().create(check(schemas.create, input))),
+    },
+    update: {
+      schema: schemas.update,
+      run: async (id, input) =>
+        written(manager().update(checkId(id), check(schemas.update, input))),
+    },
+    delete: async (id, confirmation) => written(manager().delete(checkId(id), confirmation)),
+  };
+}
+
+function check<Output>(schema: z.ZodType<Output>, input: unknown): Output {
+  const result = schema.safeParse(input);
+
+  if (result.success) {
+    return result.data;
+  }
+
+  const [issue] = result.error.issues;
+  const field = issue === undefined || issue.path.length === 0 ? null : issue.path.join('.');
+
+  throw new InvalidContentError(field, issue?.message ?? 'The content is not valid.');
+}
+
+/** An id that is not a UUID names nothing, and PostgreSQL would raise an error for it. */
+function checkId(id: string): string {
+  if (!z.guid().safeParse(id).success) {
+    throw new ContentNotFoundError('item', id);
+  }
+
+  return id;
+}
