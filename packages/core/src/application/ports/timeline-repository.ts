@@ -35,7 +35,7 @@ export interface TimelinePage {
  * § 6) — that join table is persisted by this aggregate root and never gets a
  * repository of its own. Names only: the timeline renders skill chips, and
  * `usage_note` belongs to the skills modal, which `SkillRepository.listPublishedUsage`
- * will serve in roadmap 3.7.
+ * serves.
  */
 export interface TimelineRepository extends SkillLinkedRepository<TimelineEntry> {
   listPublished(limit: number, offset: number): Promise<TimelinePage>;
