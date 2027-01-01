@@ -1,5 +1,5 @@
 import type { ListFeaturedProjectsOutput } from '@portfolio/core';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getContent } from '../../content/index';
@@ -47,12 +47,21 @@ afterEach(() => {
 
 describe('ProjectsSection', () => {
   it('asks the API for the visitor language and numbers the cards by position (U-6)', async () => {
-    const fetch = stubApi({ '/api/v1/projects?locale=en-US&featured=true': RESULT });
+    const fetch = stubApi({
+      '/api/v1/projects?locale=en-US&featured=true': RESULT,
+      '/api/v1/skills?locale=en-US': { skills: [{ name: 'Next.js', imageUrl: '/skills/next-js.png' }] },
+    });
     renderIn('en-US');
 
     expect(await screen.findByText('01 — Category A')).toBeInTheDocument();
     expect(screen.getByText('02 — Category B')).toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await waitFor(() =>
+      expect(within(screen.getByText('Next.js')).getByRole('presentation')).toHaveAttribute(
+        'src',
+        '/skills/next-js.png',
+      ),
+    );
   });
 
   it('shows its heading and the link to all projects before anything has loaded', () => {

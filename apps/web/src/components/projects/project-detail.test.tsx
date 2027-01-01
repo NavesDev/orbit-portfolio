@@ -1,5 +1,5 @@
 import type { ProjectDetailView } from '@portfolio/core';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { getContent } from '../../content/index';
@@ -21,7 +21,13 @@ const DETAIL: ProjectDetailView = {
 };
 
 function renderDetail(detail: ProjectDetailView = DETAIL) {
-  return render(<ProjectDetail detail={detail} content={getContent('en-US').projects} />);
+  return render(
+    <ProjectDetail
+      detail={detail}
+      logos={new Map([['Next.js', '/skills/next-js.png']])}
+      content={getContent('en-US').projects}
+    />,
+  );
 }
 
 describe('ProjectDetail', () => {
@@ -51,6 +57,15 @@ describe('ProjectDetail', () => {
 
     expect(screen.getByText('PostgreSQL')).toBeInTheDocument();
     expect(screen.getAllByText('Next.js')).toHaveLength(2); // one tag, one applied skill
+  });
+
+  it('shows the logo of a skill in its tag and among the applied skills (FR-08)', () => {
+    renderDetail();
+
+    for (const name of screen.getAllByText('Next.js')) {
+      expect(within(name).getByRole('presentation')).toHaveAttribute('src', '/skills/next-js.png');
+    }
+    expect(within(screen.getByText('PostgreSQL')).queryByRole('presentation')).toBeNull();
   });
 
   it('links to the repository when repoUrl is present', () => {

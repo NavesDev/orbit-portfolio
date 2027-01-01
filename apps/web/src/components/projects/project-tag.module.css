@@ -1,0 +1,12 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logo {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}

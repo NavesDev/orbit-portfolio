@@ -4,6 +4,7 @@ import type { Locale } from '@portfolio/core';
 
 import type { SiteContent } from '../../content/types';
 import { useContent } from '../../hooks/use-content';
+import { useSkillLogos } from '../../hooks/use-skill-logos';
 import { projectDetail } from '../../lib/api/content-api';
 import { ContentView } from '../ui/content-view';
 import { Skeleton } from '../ui/skeleton';
@@ -23,6 +24,8 @@ export function LiveProject({
   readonly loading: SiteContent['loading'];
   readonly locale: Locale;
 }) {
+  const logos = useSkillLogos(locale);
+
   return (
     <ContentView
       content={useContent(projectDetail(locale, slug))}
@@ -30,7 +33,7 @@ export function LiveProject({
       message={loading.messages.project}
       skeleton={<ProjectDetailSkeleton />}
     >
-      {(detail) => <ProjectDetail detail={detail} content={content} />}
+      {(detail) => <ProjectDetail detail={detail} logos={logos} content={content} />}
     </ContentView>
   );
 }

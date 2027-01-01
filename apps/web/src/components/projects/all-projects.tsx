@@ -4,6 +4,7 @@ import type { Locale } from '@portfolio/core';
 
 import type { SiteContent } from '../../content/types';
 import { useContent } from '../../hooks/use-content';
+import { useSkillLogos } from '../../hooks/use-skill-logos';
 import { allProjects } from '../../lib/api/content-api';
 import { ContentView } from '../ui/content-view';
 import { Skeleton } from '../ui/skeleton';
@@ -22,6 +23,8 @@ export function AllProjects({
   readonly loading: SiteContent['loading'];
   readonly locale: Locale;
 }) {
+  const logos = useSkillLogos(locale);
+
   return (
     <ContentView
       content={useContent(allProjects(locale))}
@@ -51,7 +54,7 @@ export function AllProjects({
           <ul className={styles.grid}>
             {projects.map((project) => (
               <li key={project.slug}>
-                <ProjectTile project={project} content={content} locale={locale} />
+                <ProjectTile project={project} logos={logos} content={content} locale={locale} />
               </li>
             ))}
           </ul>

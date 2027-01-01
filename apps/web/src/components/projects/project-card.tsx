@@ -5,9 +5,11 @@ import Link from 'next/link';
 
 import type { SiteContent } from '../../content/types';
 import { useIsCentered } from '../../hooks/use-is-centered';
+import type { SkillLogos } from '../../hooks/use-skill-logos';
 import { GithubIcon } from '../ui/github-icon';
 import * as PROJECT_VISUAL_CONSTANTS from './constants/project-visual';
 import { ProgressBar } from './progress-bar';
+import { ProjectTag } from './project-tag';
 import { ProjectVisual } from './project-visual';
 import styles from './project-card.module.css';
 
@@ -27,18 +29,20 @@ import styles from './project-card.module.css';
  * renders it directly rather than reaching for the Markdown renderer the
  * detail page needs. Absent when the project has no description to open with.
  *
- * `card` is the whole of the card's data: every field rendered below comes
- * from it, `repoUrl` included, so nothing here reaches into the fuller
- * `ProjectDetailView` the project's own page is built from.
+ * `card` is the whole of the card's data, `repoUrl` included, so nothing here
+ * reaches into the fuller `ProjectDetailView` the project's own page is built
+ * from. `logos` only decorates its tags.
  */
 export function ProjectCard({
   ordinal,
   card,
+  logos,
   content,
   locale,
 }: {
   readonly ordinal: number;
   readonly card: ProjectCardView;
+  readonly logos: SkillLogos;
   readonly content: SiteContent['projects'];
   readonly locale: Locale;
 }) {
@@ -62,7 +66,7 @@ export function ProjectCard({
 
         <div className={styles.tags}>
           {card.tags.map((tag) => (
-            <span key={tag}>{tag}</span>
+            <ProjectTag key={tag} name={tag} logos={logos} />
           ))}
         </div>
 

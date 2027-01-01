@@ -4,6 +4,7 @@ import type { Locale } from '@portfolio/core';
 
 import type { SiteContent } from '../../content/types';
 import { useContent } from '../../hooks/use-content';
+import { useSkillLogos } from '../../hooks/use-skill-logos';
 import { featuredProjects } from '../../lib/api/content-api';
 import { ContentView } from '../ui/content-view';
 import { Skeleton } from '../ui/skeleton';
@@ -24,6 +25,8 @@ export function FeaturedProjects({
   readonly loading: SiteContent['loading'];
   readonly locale: Locale;
 }) {
+  const logos = useSkillLogos(locale);
+
   return (
     <ContentView
       content={useContent(featuredProjects(locale))}
@@ -42,6 +45,7 @@ export function FeaturedProjects({
               key={card.slug}
               ordinal={index + 1}
               card={card}
+              logos={logos}
               content={content}
               locale={locale}
             />

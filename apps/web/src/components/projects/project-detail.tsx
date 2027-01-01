@@ -2,8 +2,10 @@ import type { ProjectDetailView } from '@portfolio/core';
 import ReactMarkdown from 'react-markdown';
 
 import type { SiteContent } from '../../content/types';
+import type { SkillLogos } from '../../hooks/use-skill-logos';
 import { GithubIcon } from '../ui/github-icon';
 import { ProjectGallery } from './project-gallery';
+import { ProjectTag } from './project-tag';
 import { ProjectVisual } from './project-visual';
 import styles from './project-detail.module.css';
 
@@ -23,9 +25,11 @@ import styles from './project-detail.module.css';
  */
 export function ProjectDetail({
   detail,
+  logos,
   content,
 }: {
   readonly detail: ProjectDetailView;
+  readonly logos: SkillLogos;
   readonly content: SiteContent['projects'];
 }) {
   return (
@@ -49,7 +53,7 @@ export function ProjectDetail({
         <h2 className={styles.sectionHeading}>{content.tagsHeading}</h2>
         <div className={styles.chips}>
           {detail.tags.map((tag) => (
-            <span key={tag}>{tag}</span>
+            <ProjectTag key={tag} name={tag} logos={logos} />
           ))}
         </div>
       </section>
@@ -58,9 +62,12 @@ export function ProjectDetail({
         <h2 className={styles.sectionHeading}>{content.skillsHeading}</h2>
         <div className={styles.chips}>
           {detail.skills.map((skill) => (
-            <span key={skill.name} title={skill.usageNote ?? undefined}>
-              {skill.name}
-            </span>
+            <ProjectTag
+              key={skill.name}
+              name={skill.name}
+              logos={logos}
+              title={skill.usageNote ?? undefined}
+            />
           ))}
         </div>
       </section>
