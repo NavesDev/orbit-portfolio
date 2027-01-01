@@ -133,7 +133,12 @@ describe('SkillsSection', () => {
       vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400);
       renderSection();
 
-      return screen.findByRole('button', { name: 'Java' });
+      const button = await screen.findByRole('button', { name: 'Java' });
+
+      // The loop starts in an effect, which may run after the button is there.
+      await waitFor(() => expect(requestAnimationFrame).toHaveBeenCalled());
+
+      return button;
     };
 
     it('waits for a skill reached by keyboard', async () => {
