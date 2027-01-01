@@ -1,0 +1,123 @@
+/*
+ * The stage covers the hero, under the words and over the particle field. Its
+ * own stacking order lets logos pass behind and in front of the head.
+ */
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  transform: scale(0);
+  transform-origin: 0 0;
+}
+
+.logo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--logo);
+  aspect-ratio: 1;
+  padding: calc(var(--logo) * 0.17);
+  border-radius: 24%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px var(--line-strong),
+    0 12px 28px -12px rgba(26, 26, 24, 0.35);
+  transform: scale(0);
+  transform-origin: 0 0;
+}
+
+/* A logo whose file did not load leaves no blank tile. */
+.logo:empty {
+  display: none;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/*
+ * Holds the head's place while it loads. It is there from the first paint,
+ * before any script, so the first thing seen is never an empty page.
+ */
+.pulse {
+  position: absolute;
+  top: var(--y, 50%);
+  left: var(--x, 50%);
+  width: 76px;
+  aspect-ratio: 1;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--blue) 0 12%, var(--blue-soft) 13%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+:global([data-opening='waiting']) .pulse,
+.stage[data-head='loading'] .pulse {
+  opacity: 1;
+  animation: pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(0.7);
+  }
+
+  to {
+    transform: scale(1.15);
+  }
+}
+
+.pause {
+  position: absolute;
+  right: var(--pad-x);
+  bottom: calc(38px + env(safe-area-inset-bottom));
+  z-index: 3;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Until the script runs, the button would do nothing. */
+.stage:not([data-head]) + .pause {
+  visibility: hidden;
+}
+
+.pause:hover {
+  color: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .pause {
+    bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Nothing moves, so there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .stage .pulse {
+    animation: none;
+  }
+
+  .pause {
+    display: none;
+  }
+}

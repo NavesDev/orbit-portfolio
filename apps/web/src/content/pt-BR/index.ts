@@ -26,6 +26,8 @@ export const ptBR: SiteContent = {
       trail: ', não só na demo.',
     },
     scrollCue: 'Role para explorar',
+    pause: 'Pausar',
+    play: 'Continuar',
   },
   projects: {
     kicker: 'Projetos selecionados',

@@ -43,7 +43,7 @@ export default async function HomePage({
   return (
     <ContactLinksProvider>
       <main id="content">
-        <Hero content={content.hero} available={AVAILABLE_FOR_WORK} />
+        <Hero content={content.hero} available={AVAILABLE_FOR_WORK} locale={locale} />
         <CloudDrift />
         <ProjectsSection content={content.projects} loading={content.loading} locale={locale} />
         <TimelineSection content={content.timeline} loading={content.loading} locale={locale} />
