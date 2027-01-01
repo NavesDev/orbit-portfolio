@@ -54,7 +54,7 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | ID | Requirement |
 | --- | --- |
 | FR-11 | MUST list published timeline entries ordered by `started_on` descending. |
-| FR-12 | Each entry MUST show its `kind`, period, title, organization and skills, and MUST offer its `description` and `credential_url` in a dialog. |
+| FR-12 | Each entry MUST show its `kind`, its period in months and years, title, organization and skills, and MUST offer its `description` and `credential_url` in a dialog. |
 | FR-13 | An entry with no `ended_on` MUST render as ongoing, worded per `kind` and per locale — "atual" / "present" for professional and academic, "não expira" / "no expiry" for certification. |
 | FR-14 | MUST render published entries a page at a time, revealing the next page on demand until none remain. |
 | FR-15 | SHOULD fill a vertical spine proportionally to scroll position and highlight the entries already passed. |
@@ -75,7 +75,7 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 
 | ID | Requirement |
 | --- | --- |
-| FR-21 | MUST display the stat figures, animating once on first view. Commit and pull-request counts come from a `DeveloperStatsProvider`; the rest are counted from the calendar. |
+| FR-21 | MUST display the stat figures, animating once on first view. Commit and pull-request counts come from a `DeveloperStatsProvider`; the rest are counted from the calendar of Brasília, not of the server. |
 | FR-22 | MUST NOT present a figure it cannot vouch for. A figure with no source MUST render as an explicit placeholder, never as a stand-in number, and the band MUST account for it in the visitor's language. |
 | FR-23 | MUST list published social links ordered by `sort_order`, rendering `icon_svg` inline. |
 | FR-24 | Each social link MUST have an accessible name derived from `platform`. |

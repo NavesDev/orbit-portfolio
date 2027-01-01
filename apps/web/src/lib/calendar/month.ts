@@ -16,40 +16,56 @@ export interface CalendarMonth {
   readonly month: MonthNumber;
 }
 
+/** One day, already read in some time zone. An instant has no day until it is. */
+export interface CalendarDate {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+}
+
 /**
- * Which day of the year `now` falls on, counting 1 January as day one.
+ * The day it is at `now` in `timeZone`.
  *
- * Both instants are reduced to a UTC calendar date before subtracting. Doing
- * the arithmetic on the raw timestamps would be an hour out on the two days a
- * year the clocks change, and an hour is enough to cross a day boundary.
+ * Never read from `Date`'s own getters: they answer in the zone of the machine,
+ * and the server runs in UTC, where the evening in Brazil is already tomorrow.
  */
-export function dayOfYear(now: Date): number {
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+export function calendarDateIn(timeZone: string, now: Date): CalendarDate {
+  const parts = new Intl.DateTimeFormat(CALENDAR_CONSTANTS.DIGITS_LOCALE, {
+    timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(now);
+  const read = (type: 'year' | 'month' | 'day') =>
+    Number(parts.find((part) => part.type === type)?.value);
+
+  return { year: read('year'), month: read('month'), day: read('day') };
+}
+
+/** Which day of its year `date` is, counting 1 January as day one. */
+export function dayOfYear({ year, month, day }: CalendarDate): number {
+  const date = Date.UTC(year, month - CALENDAR_CONSTANTS.MONTH.january, day);
   const yearStart = Date.UTC(
-    now.getFullYear(),
+    year,
     CALENDAR_CONSTANTS.FIRST_MONTH_INDEX,
     CALENDAR_CONSTANTS.FIRST_DAY_OF_MONTH,
   );
 
-  return (today - yearStart) / CALENDAR_CONSTANTS.MS_PER_DAY + CALENDAR_CONSTANTS.FIRST_DAY_OF_YEAR;
+  return (date - yearStart) / CALENDAR_CONSTANTS.MS_PER_DAY + CALENDAR_CONSTANTS.FIRST_DAY_OF_YEAR;
 }
 
 /**
- * Whole years elapsed from `start` to `now`, never negative.
+ * Whole years elapsed from `start` to `today`, never negative.
  *
  * Counted in months and divided, rather than subtracting years and patching
  * the result: February 2022 read from January 2026 is three years, not four,
  * and the month is what decides that.
- *
- * `now` is a parameter rather than a call to `Date.now()` inside so that the
- * rule can be tested at a chosen instant. The composition root passes the real
- * clock.
  */
-export function fullYearsSince(start: CalendarMonth, now: Date): number {
+export function fullYearsSince(start: CalendarMonth, today: CalendarDate): number {
   const startMonths = start.year * CALENDAR_CONSTANTS.MONTHS_PER_YEAR + start.month;
-  const nowMonths = now.getFullYear() * CALENDAR_CONSTANTS.MONTHS_PER_YEAR + (now.getMonth() + 1);
+  const todayMonths = today.year * CALENDAR_CONSTANTS.MONTHS_PER_YEAR + today.month;
 
-  const elapsed = Math.floor((nowMonths - startMonths) / CALENDAR_CONSTANTS.MONTHS_PER_YEAR);
+  const elapsed = Math.floor((todayMonths - startMonths) / CALENDAR_CONSTANTS.MONTHS_PER_YEAR);
 
   return Math.max(CALENDAR_CONSTANTS.NO_ELAPSED_TIME, elapsed);
 }
