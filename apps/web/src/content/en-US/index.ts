@@ -25,6 +25,10 @@ export const enUS: SiteContent = {
       trail: ', not just in the demo.',
     },
     scrollCue: 'Scroll to explore',
+    pause: 'Pause',
+    play: 'Resume',
+    pauseLabel: 'Pause the head and its skills',
+    playLabel: 'Resume the head and its skills',
   },
   projects: {
     kicker: 'Selected work',

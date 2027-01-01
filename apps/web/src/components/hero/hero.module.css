@@ -7,8 +7,7 @@
  */
 .hero {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
   min-height: 100vh;
   min-height: 100svh;
   padding: 0 var(--pad-x);
@@ -19,7 +18,39 @@
 .content {
   position: relative;
   z-index: 2;
+  flex: 0 1 52%;
   max-width: 640px;
+}
+
+/* The head's room: what the headline leaves, up to the edge of the page. */
+.home {
+  flex: 1;
+  align-self: stretch;
+  margin: var(--nav-height) calc(var(--pad-x) * -1) 0 0;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.badge {
+  transform-origin: 0 50%;
+}
+
+/*
+ * The words wait for the opening to throw them. If nothing does within five
+ * seconds (`RESCUE_MS`), they show by themselves.
+ */
+.hero[data-opening='waiting'] :is(.word, .badge) {
+  opacity: 0;
+  animation: rescue 0s linear 5s forwards;
+}
+
+@keyframes rescue {
+  to {
+    opacity: 1;
+  }
 }
 
 /*
@@ -41,6 +72,8 @@
   font-family: var(--font-serif), serif;
   font-style: italic;
   font-weight: 400;
+  /* The serif sits lower, and its box must not push the next line down. */
+  line-height: 0.9;
   color: var(--blue);
 }
 
@@ -89,6 +122,24 @@
 
   to {
     transform: translateY(250%);
+  }
+}
+
+/* Not wide enough for two columns, unless it is a phone on its side. */
+@media (max-width: 899px) and (min-height: 521px), (max-width: 599px) {
+  .hero {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  }
+
+  .content {
+    flex: none;
+  }
+
+  .home {
+    min-height: 240px;
+    margin: var(--nav-height) calc(var(--pad-x) * -1) 0;
   }
 }
 

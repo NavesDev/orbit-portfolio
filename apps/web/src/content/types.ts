@@ -62,6 +62,12 @@ export interface SiteContent {
     readonly headline: Headline;
     /** Beside the animated rule at the foot of the hero. */
     readonly scrollCue: string;
+    /** Stops and resumes the head and the skills around it (FR-49). */
+    readonly pause: string;
+    readonly play: string;
+    /** Their accessible names, for the skills section has a pause button too. */
+    readonly pauseLabel: string;
+    readonly playLabel: string;
   };
   /**
    * The featured-projects section and its detail page (FR-05–FR-10,
