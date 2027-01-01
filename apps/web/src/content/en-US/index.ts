@@ -55,6 +55,7 @@ export const enUS: SiteContent = {
       academic: 'Academic',
       certification: 'Certification',
     },
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     ongoing: {
       professional: 'present',
       academic: 'present',

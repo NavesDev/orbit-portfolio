@@ -51,7 +51,7 @@ describe('TimelineItem', () => {
     renderItem();
 
     expect(screen.getByText('Profissional')).toBeInTheDocument();
-    expect(screen.getByText('2025 — atual')).toBeInTheDocument();
+    expect(screen.getByText('Dez 2025 — atual')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Estagiário de Desenvolvimento' })).toBeInTheDocument();
     expect(screen.getByText('Sea Tecnologia')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Habilidades' })).toBeInTheDocument();
@@ -91,25 +91,25 @@ describe('TimelineItem', () => {
     it('reads "atual" for an ongoing role, in pt-BR', () => {
       renderItem({ kind: 'professional' }, vi.fn(), ptBR.timeline);
 
-      expect(screen.getByText('2025 — atual')).toBeInTheDocument();
+      expect(screen.getByText('Dez 2025 — atual')).toBeInTheDocument();
     });
 
     it('reads "present" for an ongoing role, in en-US', () => {
       renderItem({ kind: 'professional' }, vi.fn(), enUS.timeline);
 
-      expect(screen.getByText('2025 — present')).toBeInTheDocument();
+      expect(screen.getByText('Dec 2025 — present')).toBeInTheDocument();
     });
 
     it('reads "não expira" for a certification, in pt-BR', () => {
       renderItem({ kind: 'certification', startedOn: '2026-07-25' }, vi.fn(), ptBR.timeline);
 
-      expect(screen.getByText('2026 — não expira')).toBeInTheDocument();
+      expect(screen.getByText('Jul 2026 — não expira')).toBeInTheDocument();
     });
 
     it('reads "no expiry" for a certification, in en-US', () => {
       renderItem({ kind: 'certification', startedOn: '2026-07-25' }, vi.fn(), enUS.timeline);
 
-      expect(screen.getByText('2026 — no expiry')).toBeInTheDocument();
+      expect(screen.getByText('Jul 2026 — no expiry')).toBeInTheDocument();
     });
   });
 });

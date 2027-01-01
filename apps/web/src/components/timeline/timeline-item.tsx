@@ -46,7 +46,7 @@ export function TimelineItem({
           {content.kindLabels[entry.kind]}
         </p>
 
-        <p className={styles.period}>{formatPeriod(entry, content.ongoing)}</p>
+        <p className={styles.period}>{formatPeriod(entry, content)}</p>
         <h3 className={styles.title}>{entry.title}</h3>
         <p className={styles.organization}>{entry.organization}</p>
 

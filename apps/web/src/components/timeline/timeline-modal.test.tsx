@@ -49,7 +49,7 @@ describe('TimelineModal', () => {
 
     expect(screen.getByRole('heading', { name: 'Estagiário de Desenvolvimento' })).toBeInTheDocument();
     expect(screen.getByText('Sea Tecnologia')).toBeInTheDocument();
-    expect(screen.getByText('2025 — atual')).toBeInTheDocument();
+    expect(screen.getByText('Dez 2025 — atual')).toBeInTheDocument();
   });
 
   it('links to the credential when the entry carries one', () => {
