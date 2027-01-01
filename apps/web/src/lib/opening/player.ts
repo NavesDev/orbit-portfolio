@@ -27,7 +27,6 @@ import {
 export interface Player {
   /** Call it when the logos on the stage changed. */
   readonly refresh: () => void;
-  readonly setPaused: (isPaused: boolean) => void;
   readonly stop: () => void;
 }
 
@@ -72,7 +71,6 @@ export function createPlayer({
   let shownFor = 0;
   let turnedBefore = 0;
   let rate = 1;
-  let isPaused = false;
   let isOnScreen = true;
   let frame: number | null = null;
   let last: number | null = null;
@@ -226,8 +224,6 @@ export function createPlayer({
     paint();
   }
 
-  const isResting = () => isStill || (isPaused && isOver());
-
   function tick(now: number): void {
     const real = (now - (last ?? now)) / PLAYER_CONSTANTS.MS_PER_SECOND;
     const elapsed = Math.min(real, PLAYER_CONSTANTS.LONGEST_FRAME);
@@ -240,7 +236,7 @@ export function createPlayer({
   }
 
   function run(): void {
-    if (isResting()) {
+    if (isStill) {
       halt();
       rest();
     } else if (isOnScreen && frame === null) {
@@ -346,10 +342,6 @@ export function createPlayer({
     refresh() {
       logos = [...stage.querySelectorAll<HTMLElement>(PLAYER_CONSTANTS.LOGO_SELECTOR)];
       handleResize();
-      run();
-    },
-    setPaused(next) {
-      isPaused = next;
       run();
     },
     stop() {

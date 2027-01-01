@@ -1,10 +1,9 @@
 'use client';
 
 import type { Locale } from '@portfolio/core';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { REDUCED_MOTION_QUERY } from '../../constants/media-queries';
-import type { SiteContent } from '../../content/types';
 import { useContent } from '../../hooks/use-content';
 import { useMediaQuery } from '../../hooks/use-media-query';
 import { skillsInUse } from '../../lib/api/content-api';
@@ -28,15 +27,12 @@ const loadHead = (canvas: HTMLCanvasElement) =>
  * instead of showing an error.
  */
 export function Opening({
-  content,
   locale,
 }: {
-  readonly content: SiteContent['hero'];
   readonly locale: Locale;
 }) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<Player | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
   const isStill = useMediaQuery(REDUCED_MOTION_QUERY);
   const { state } = useContent(skillsInUse(locale));
   const logos = useMemo(
@@ -81,31 +77,14 @@ export function Opening({
     playerRef.current?.refresh();
   }, [logos, isStill]);
 
-  useEffect(() => {
-    playerRef.current?.setPaused(isPaused);
-  }, [isPaused, isStill]);
-
   return (
-    <>
-      <div ref={stageRef} className={styles.stage} aria-hidden="true">
-        <span className={styles.pulse} />
-        {logos.map((skill) => (
-          <span key={skill.name} data-logo className={styles.logo}>
-            <SkillLogo skill={skill} className={styles.image} />
-          </span>
-        ))}
-      </div>
-
-      <button
-        type="button"
-        className={styles.pause}
-        aria-label={isPaused ? content.playLabel : content.pauseLabel}
-        onClick={() => {
-          setIsPaused((current) => !current);
-        }}
-      >
-        {isPaused ? content.play : content.pause}
-      </button>
-    </>
+    <div ref={stageRef} className={styles.stage} aria-hidden="true">
+      <span className={styles.pulse} />
+      {logos.map((skill) => (
+        <span key={skill.name} data-logo className={styles.logo}>
+          <SkillLogo skill={skill} className={styles.image} />
+        </span>
+      ))}
+    </div>
   );
 }

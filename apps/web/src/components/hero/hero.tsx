@@ -38,7 +38,7 @@ export function Hero({
     <section id={HERO_SECTION_ID} className={styles.hero} suppressHydrationWarning>
       <OpeningMark />
       <ParticleField />
-      <Opening content={content} locale={locale} />
+      <Opening locale={locale} />
 
       <div className={styles.content}>
         <div data-badge className={styles.badge}>

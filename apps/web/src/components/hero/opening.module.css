@@ -93,44 +93,8 @@
   }
 }
 
-.pause {
-  position: absolute;
-  right: var(--pad-x);
-  bottom: calc(38px + env(safe-area-inset-bottom));
-  z-index: 3;
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-/* Until the script runs, the button would do nothing. */
-.stage:not([data-head]) + .pause {
-  visibility: hidden;
-}
-
-.pause:hover {
-  color: var(--blue);
-}
-
-@media (max-width: 760px) {
-  .pause {
-    bottom: calc(22px + env(safe-area-inset-bottom));
-  }
-}
-
-/* Nothing moves, so there is nothing to pause. */
 @media (prefers-reduced-motion: reduce) {
   .stage .pulse {
     animation: none;
-  }
-
-  .pause {
-    display: none;
   }
 }

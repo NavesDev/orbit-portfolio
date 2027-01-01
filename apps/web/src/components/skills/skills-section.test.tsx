@@ -167,22 +167,14 @@ describe('SkillsSection', () => {
     });
   });
 
-  it('can be paused, and leaves no loop behind', async () => {
+  it('leaves no loop behind', async () => {
     const { unmount } = renderSection();
     await screen.findByRole('button', { name: 'Java' });
-
     await waitFor(() => expect(requestAnimationFrame).toHaveBeenCalledTimes(1));
 
-    await userEvent.click(filter(content.pause));
-
-    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
-    expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
-
-    await userEvent.click(filter(content.play));
-    await waitFor(() => expect(requestAnimationFrame).toHaveBeenCalledTimes(2));
     unmount();
 
-    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(cancel).toHaveBeenCalledTimes(1);
   });
 
   it('does not move for a visitor who asked for less motion', async () => {
@@ -191,7 +183,6 @@ describe('SkillsSection', () => {
     await screen.findByRole('button', { name: 'Java' });
 
     expect(requestAnimationFrame).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: content.pause })).not.toBeInTheDocument();
   });
 
   describe('the list (FR-45, FR-46)', () => {
@@ -217,7 +208,6 @@ describe('SkillsSection', () => {
 
       expect(rowsOf(content.categoryLabels.backend)).toEqual(['Java, 2 usos']);
       expect(rowsOf(content.categoryLabels.tooling)).toEqual(['JUnit, 2 usos']);
-      expect(screen.queryByRole('button', { name: content.pause })).not.toBeInTheDocument();
 
       await userEvent.click(screen.getByRole('button', { name: /^Java/ }));
 

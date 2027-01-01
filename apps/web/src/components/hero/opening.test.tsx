@@ -1,6 +1,5 @@
 import type { SkillView } from '@portfolio/core';
 import { act, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { REDUCED_MOTION_QUERY } from '../../constants/media-queries';
@@ -188,16 +187,11 @@ describe('Opening', () => {
     expect(stateOf(container)).toBeNull();
   });
 
-  it('keeps moving after the opening, until it is paused (FR-49)', async () => {
+  it('keeps moving after the opening (FR-49)', async () => {
     await open();
     pass(8);
+
     // The other loop is the particle field's.
-    expect(frames.size).toBe(2);
-
-    await userEvent.click(screen.getByRole('button', { name: content.pauseLabel }));
-    expect(frames.size).toBe(1);
-
-    await userEvent.click(screen.getByRole('button', { name: content.playLabel }));
     expect(frames.size).toBe(2);
   });
 
