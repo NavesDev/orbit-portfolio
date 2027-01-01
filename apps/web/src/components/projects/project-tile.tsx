@@ -5,7 +5,9 @@ import Link from 'next/link';
 
 import type { SiteContent } from '../../content/types';
 import { useIsCentered } from '../../hooks/use-is-centered';
+import type { SkillLogos } from '../../hooks/use-skill-logos';
 import styles from './all-projects.module.css';
+import { ProjectTag } from './project-tag';
 import { ProjectVisual } from './project-visual';
 
 /**
@@ -14,10 +16,12 @@ import { ProjectVisual } from './project-visual';
  */
 export function ProjectTile({
   project,
+  logos,
   content,
   locale,
 }: {
   readonly project: ProjectCardView;
+  readonly logos: SkillLogos;
   readonly content: SiteContent['projects'];
   readonly locale: Locale;
 }) {
@@ -35,7 +39,7 @@ export function ProjectTile({
 
       <div className={styles.tags}>
         {project.tags.map((tag) => (
-          <span key={tag}>{tag}</span>
+          <ProjectTag key={tag} name={tag} logos={logos} />
         ))}
       </div>
     </article>

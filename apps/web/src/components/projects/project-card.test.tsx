@@ -19,7 +19,13 @@ const CARD: ProjectCardView = {
 
 function renderCard(ordinal = 1, card = CARD) {
   return render(
-    <ProjectCard ordinal={ordinal} card={card} content={getContent('en-US').projects} locale="en-US" />,
+    <ProjectCard
+      ordinal={ordinal}
+      card={card}
+      logos={new Map()}
+      content={getContent('en-US').projects}
+      locale="en-US"
+    />,
   );
 }
 
