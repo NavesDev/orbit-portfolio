@@ -36,7 +36,7 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | FR-04 | The field MUST stop animating when the component unmounts. |
 | FR-47 | SHOULD open with a cartoon 3D head of the author spinning in the middle, the logos of the most used skills circling it, and the words of the headline flying into place. The head winks once. The opening MUST play at most once per browser session, and scrolling, pressing or typing MUST finish it. |
 | FR-48 | The headline MUST be in the HTML and MUST NOT wait more than 2.5 seconds for the head once the script runs. It MUST show without the script, the skills, WebGL or the head. While the head loads, an animation MUST hold its place. |
-| FR-49 | After the opening the logos SHOULD keep turning slowly around the head. The motion MUST be possible to pause, MUST stop off screen, and MUST NOT happen under `prefers-reduced-motion`. |
+| FR-49 | After the opening the logos SHOULD keep turning slowly around the head. The motion MUST stop off screen and MUST NOT happen under `prefers-reduced-motion`. |
 
 ### Projects section
 
@@ -67,7 +67,7 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | FR-17 | Selecting a skill MUST open a view listing everywhere it was used, with the usage note for each. |
 | FR-18 | Usage MUST span both projects and timeline entries. |
 | FR-19 | MUST be operable by pointer and by touch. |
-| FR-20 | SHOULD render as orbits. The more published projects and timeline entries use a skill, the closer to the center it is; skills with the same count share a ring. A phone MAY merge neighbouring counts into fewer rings, so the logos stay large. A skill SHOULD stand out more the closer it is. Its logo MUST be shown when it has one, and its name otherwise. The motion MUST be possible to pause. |
+| FR-20 | SHOULD render as orbits. The more published projects and timeline entries use a skill, the closer to the center it is; skills with the same count share a ring. A phone MAY merge neighbouring counts into fewer rings, so the logos stay large. A skill SHOULD stand out more the closer it is. Its logo MUST be shown when it has one, and its name otherwise. The motion MUST wait while a skill is hovered or has keyboard focus. |
 | FR-45 | MUST offer the same skills as a list with their names, grouped by category, next to the orbit. A visitor MUST be able to search by name in both; case, accents and punctuation do not matter. |
 | FR-46 | A skill SHOULD show the skills that go with it, such as JUnit for Java. The author chooses them, and a relation holds in both directions. |
 

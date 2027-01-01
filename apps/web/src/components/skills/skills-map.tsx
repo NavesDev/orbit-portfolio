@@ -31,7 +31,6 @@ export function SkillsMap({
   const [isList, setIsList] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState<SkillCategory | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
   const [opened, setOpened] = useState<SkillView | null>(null);
   const triggerRef = useRef<{ button: HTMLButtonElement; byPointer: boolean } | null>(null);
   const orbit = useMemo(
@@ -91,18 +90,6 @@ export function SkillsMap({
             </button>
           ))}
         </div>
-
-        {isStill || isList ? null : (
-          <button
-            type="button"
-            className={styles.pause}
-            onClick={() => {
-              setIsPaused((current) => !current);
-            }}
-          >
-            {isPaused ? content.play : content.pause}
-          </button>
-        )}
       </div>
 
       <p className={styles.result} role="status">
@@ -123,7 +110,7 @@ export function SkillsMap({
           lit={found}
           isNaming={search !== null}
           center={content.center}
-          isMoving={!isStill && !isPaused && opened === null}
+          isMoving={!isStill && opened === null}
           onOpen={open}
         />
       )}
