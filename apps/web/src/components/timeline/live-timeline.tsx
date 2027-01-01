@@ -52,7 +52,7 @@ function TimelineSkeleton() {
           <div key={index} className={itemStyles.item} data-side={side}>
             <div className={`${itemStyles.card} ${styles.placeholder}`}>
               <Skeleton isLoading width="96px" height="13px" />
-              <Skeleton isLoading width="130px" height="12px" />
+              <Skeleton isLoading width="150px" height="16px" />
               <Skeleton isLoading width="90%" height="18px" />
               <Skeleton isLoading width="55%" height="14px" />
               <Skeleton isLoading width="80%" height="20px" />

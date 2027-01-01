@@ -122,6 +122,8 @@ export interface SiteContent {
     readonly kicker: string;
     readonly heading: string;
     readonly kindLabels: Readonly<Record<TimelineKind, string>>;
+    /** Short names, from January to December. */
+    readonly months: readonly string[];
     readonly ongoing: Readonly<Record<TimelineKind, string>>;
     readonly detailsCta: string;
     readonly empty: string;

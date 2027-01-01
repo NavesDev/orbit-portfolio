@@ -29,8 +29,9 @@
 }
 
 .period {
-  font-size: 11px;
-  color: var(--ink-faint);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
   margin-bottom: 8px;
 }

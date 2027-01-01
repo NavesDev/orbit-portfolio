@@ -28,6 +28,9 @@ export const FIRST_MONTH_INDEX = MONTH.january - 1;
 export const FIRST_DAY_OF_MONTH = 1;
 export const FIRST_DAY_OF_YEAR = 1;
 
+/** Only for its plain digits: nothing formatted with it is ever shown. */
+export const DIGITS_LOCALE = 'en-US';
+
 export const MS_PER_DAY = 86_400_000;
 
 /** A span that has not started yet is zero, never negative. */

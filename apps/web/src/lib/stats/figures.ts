@@ -2,8 +2,8 @@ import type { DeveloperStatsProvider } from '@portfolio/core';
 import { GetDeveloperStats } from '@portfolio/core';
 
 import type { StatId } from '../../content/site';
-import { CODING_SINCE, CUPS_OF_COFFEE_PER_DAY } from '../../content/site';
-import { dayOfYear, fullYearsSince } from '../calendar/month';
+import { AUTHOR_TIME_ZONE, CODING_SINCE, CUPS_OF_COFFEE_PER_DAY } from '../../content/site';
+import { calendarDateIn, dayOfYear, fullYearsSince } from '../calendar/month';
 
 /**
  * A figure the band can draw, or `null` where there is none.
@@ -19,7 +19,7 @@ export type StatFigures = Readonly<Record<StatId, number | null>>;
  *
  * Two come from the `DeveloperStatsProvider` port through its use case; the
  * other two are counted from the calendar — years from `CODING_SINCE`, coffee
- * from the day of the year. Those two can always be worked out, so they are
+ * from the day of the year, both in the author's time zone. Those two can always be worked out, so they are
  * never `null`.
  *
  * `now` is a parameter for the same reason the domain declares a `Clock` port:
@@ -31,11 +31,13 @@ export async function resolveStatFigures(
 ): Promise<StatFigures> {
   const { stats } = await new GetDeveloperStats(provider).execute();
 
+  const today = calendarDateIn(AUTHOR_TIME_ZONE, now);
+
   return {
     commits: stats?.publicCommits ?? null,
     pullRequests: stats?.pullRequests ?? null,
-    coffee: dayOfYear(now) * CUPS_OF_COFFEE_PER_DAY,
-    years: fullYearsSince(CODING_SINCE, now),
+    coffee: dayOfYear(today) * CUPS_OF_COFFEE_PER_DAY,
+    years: fullYearsSince(CODING_SINCE, today),
   };
 }
 

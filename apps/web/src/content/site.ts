@@ -53,5 +53,11 @@ export const CUPS_OF_COFFEE_PER_DAY = 2;
  */
 export const STATS_REVALIDATE_SECONDS = 3600;
 
+/**
+ * Whose day it is on the band: the author's, wherever the server or the visitor
+ * is. Brasília, by the name the time zone database gives it.
+ */
+export const AUTHOR_TIME_ZONE = 'America/Sao_Paulo';
+
 /** Where "years coding" is counted from. */
 export const CODING_SINCE: CalendarMonth = { year: 2022, month: MONTH.february };

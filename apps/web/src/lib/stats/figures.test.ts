@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { CUPS_OF_COFFEE_PER_DAY } from '../../content/site';
 import { hasMissingFigure, resolveStatFigures } from './figures';
 
-const NOW = new Date('2026-08-15T12:00:00');
+const NOW = new Date('2026-08-15T12:00:00Z');
 const LIVE: DeveloperStats = { publicCommits: 1847, pullRequests: 73 };
 
 function providerReturning(stats: DeveloperStats): DeveloperStatsProvider {
@@ -51,9 +51,17 @@ describe('resolveStatFigures', () => {
   });
 
   it('counts the coffee as two cups per day of the year, not as a constant', async () => {
-    const newYearsDay = await resolveStatFigures(new Date('2026-01-01T09:00:00'), null);
+    const newYearsDay = await resolveStatFigures(new Date('2026-01-01T12:00:00Z'), null);
 
     expect(newYearsDay.coffee).toBe(CUPS_OF_COFFEE_PER_DAY);
+  });
+
+  it('keeps the whole year of coffee until midnight in Brasília, whatever the server says', async () => {
+    const lastEvening = await resolveStatFigures(new Date('2027-01-01T01:49:00Z'), null);
+    const midnight = await resolveStatFigures(new Date('2027-01-01T03:00:00Z'), null);
+
+    expect(lastEvening.coffee).toBe(365 * CUPS_OF_COFFEE_PER_DAY);
+    expect(midnight.coffee).toBe(CUPS_OF_COFFEE_PER_DAY);
   });
 });
 

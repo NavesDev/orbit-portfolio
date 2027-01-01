@@ -52,7 +52,7 @@ export function TimelineModal({
     <dialog ref={dialogRef} className={styles.dialog} onClose={onClose} aria-label={entry.title}>
       <article className={styles.body}>
         <header className={styles.header}>
-          <p className={styles.period}>{formatPeriod(entry, content.ongoing)}</p>
+          <p className={styles.period}>{formatPeriod(entry, content)}</p>
           <h2 className={styles.title}>{entry.title}</h2>
           <p className={styles.organization}>{entry.organization}</p>
         </header>

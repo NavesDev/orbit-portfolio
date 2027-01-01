@@ -56,6 +56,7 @@ export const ptBR: SiteContent = {
       academic: 'Acadêmico',
       certification: 'Certificação',
     },
+    months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
     ongoing: {
       professional: 'atual',
       academic: 'atual',
