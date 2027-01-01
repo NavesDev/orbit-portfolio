@@ -19,6 +19,7 @@ import {
   Texture,
   Vector3,
   WebGLRenderer,
+  type WebGLRenderTarget,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -65,6 +66,16 @@ function lightFrom({
   return light;
 }
 
+/** What the head reflects. It lives on the graphics card only. */
+function lightRoom(renderer: WebGLRenderer): WebGLRenderTarget {
+  const generator = new PMREMGenerator(renderer);
+  const room = generator.fromScene(new RoomEnvironment(), SCENE_CONSTANTS.ROOM_BLUR);
+
+  generator.dispose();
+
+  return room;
+}
+
 /** Rejects when the browser has no WebGL or the model does not load. */
 export async function createHead(canvas: HTMLCanvasElement): Promise<Head> {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -80,10 +91,8 @@ export async function createHead(canvas: HTMLCanvasElement): Promise<Head> {
     SCENE_CONSTANTS.FARTHEST,
   );
   const head = new Group();
-  const generator = new PMREMGenerator(renderer);
-  const room = generator.fromScene(new RoomEnvironment(), SCENE_CONSTANTS.ROOM_BLUR);
+  let room = lightRoom(renderer);
 
-  generator.dispose();
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = SCENE_CONSTANTS.EXPOSURE;
   camera.position.z = SCENE_CONSTANTS.CAMERA_DISTANCE;
@@ -111,6 +120,18 @@ export async function createHead(canvas: HTMLCanvasElement): Promise<Head> {
 
   const turn = new Quaternion();
   let side = 0;
+
+  /*
+   * A phone may take the graphics card away from a page and give it back. The
+   * renderer uploads the model again by itself, but not what it drew.
+   */
+  const relight = () => {
+    room = lightRoom(renderer);
+    scene.environment = room.texture;
+    renderer.render(scene, camera);
+  };
+
+  canvas.addEventListener('webglcontextrestored', relight);
 
   return {
     resize(next) {
@@ -148,6 +169,7 @@ export async function createHead(canvas: HTMLCanvasElement): Promise<Head> {
       renderer.render(scene, camera);
     },
     dispose() {
+      canvas.removeEventListener('webglcontextrestored', relight);
       model.traverse((node) => {
         if (node instanceof Mesh) {
           node.geometry.dispose();

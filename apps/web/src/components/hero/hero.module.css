@@ -29,12 +29,8 @@
   margin: var(--nav-height) calc(var(--pad-x) * -1) 0 0;
 }
 
-.word,
-.emphasis {
+.word {
   display: inline-block;
-}
-
-.together {
   white-space: nowrap;
 }
 
@@ -46,7 +42,7 @@
  * The words wait for the opening to throw them. If nothing does within five
  * seconds (`RESCUE_MS`), they show by themselves.
  */
-.hero[data-opening='waiting'] :is(.word, .emphasis, .badge) {
+.hero[data-opening='waiting'] :is(.word, .badge) {
   opacity: 0;
   animation: rescue 0s linear 5s forwards;
 }

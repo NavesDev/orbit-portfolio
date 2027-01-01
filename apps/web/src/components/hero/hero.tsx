@@ -1,12 +1,12 @@
 import type { Locale } from '@portfolio/core';
 
 import type { SiteContent } from '../../content/types';
-import { MARK_SCRIPT } from '../../lib/opening/mark';
 import { HERO_SECTION_ID } from '../ui/section-registry';
 import { AvailabilityBadge } from './availability-badge';
 import { Headline } from './headline';
 import styles from './hero.module.css';
 import { Opening } from './opening';
+import { OpeningMark } from './opening-mark';
 import { ParticleField } from './particle-field';
 
 /**
@@ -36,7 +36,7 @@ export function Hero({
 }) {
   return (
     <section id={HERO_SECTION_ID} className={styles.hero} suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: MARK_SCRIPT }} />
+      <OpeningMark />
       <ParticleField />
       <Opening content={content} locale={locale} />
 

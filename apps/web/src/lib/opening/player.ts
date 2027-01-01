@@ -52,10 +52,10 @@ export function createPlayer({
   const badge = hero.querySelector<HTMLElement>(PLAYER_CONSTANTS.BADGE_SELECTOR);
   const home = hero.querySelector<HTMLElement>(PLAYER_CONSTANTS.HOME_SELECTOR) ?? stage;
   const end = endOf(words.length);
-  const isLate =
-    hero.hasAttribute(PLAYER_CONSTANTS.STATE_ATTRIBUTE) &&
-    performance.now() > PLAYER_CONSTANTS.RESCUE_MS;
-  const isOpening = shouldOpen(isStill) && !isLate && window.scrollY === 0;
+  const isMarked = hero.hasAttribute(PLAYER_CONSTANTS.STATE_ATTRIBUTE);
+  /** Whether the stylesheet is about to show the headline, or already has. */
+  const isRescued = () => isMarked && performance.now() > PLAYER_CONSTANTS.RESCUE_MS;
+  const isOpening = shouldOpen(isStill) && !isRescued() && window.scrollY === 0;
 
   let logos: HTMLElement[] = [];
   let places: Point[] = [];
@@ -176,6 +176,7 @@ export function createPlayer({
     hero.setAttribute(PLAYER_CONSTANTS.STATE_ATTRIBUTE, PLAYER_CONSTANTS.PLAYING);
   }
 
+  /** Leaves the headline as the server rendered it. */
   function finish(): void {
     rate = 1;
     hero.removeAttribute(PLAYER_CONSTANTS.STATE_ATTRIBUTE);
@@ -187,18 +188,19 @@ export function createPlayer({
     stopSkipping();
   }
 
-  function advance(elapsed: number): void {
+  /** `real` is how long the frame took. `elapsed` is how far the animation moves. */
+  function advance(elapsed: number, real: number): void {
     if (logos.length > 0) {
       shownFor += elapsed;
     }
 
     if (time === null) {
-      waited += elapsed;
+      waited += real;
       turnedBefore += elapsed * TIMELINE_CONSTANTS.WAITING_SPEED;
 
       if (head !== null) {
         begin(0);
-      } else if (rate > 1 || waited >= TIMELINE_CONSTANTS.LONGEST_WAIT) {
+      } else if (rate > 1 || waited >= TIMELINE_CONSTANTS.LONGEST_WAIT || isRescued()) {
         begin(TIMELINE_CONSTANTS.GO_HOME[0]);
       }
 
@@ -227,13 +229,11 @@ export function createPlayer({
   const isResting = () => isStill || (isPaused && isOver());
 
   function tick(now: number): void {
-    const elapsed = Math.min(
-      (now - (last ?? now)) / PLAYER_CONSTANTS.MS_PER_SECOND,
-      PLAYER_CONSTANTS.LONGEST_FRAME,
-    );
+    const real = (now - (last ?? now)) / PLAYER_CONSTANTS.MS_PER_SECOND;
+    const elapsed = Math.min(real, PLAYER_CONSTANTS.LONGEST_FRAME);
 
     last = now;
-    advance(elapsed * rate);
+    advance(elapsed * rate, real);
     paint();
     frame = null;
     run();
@@ -289,6 +289,11 @@ export function createPlayer({
     }
   } else {
     hero.removeAttribute(PLAYER_CONSTANTS.STATE_ATTRIBUTE);
+
+    if (isStill) {
+      // Or the opening would start the moment the visitor allows motion again.
+      markSeen();
+    }
   }
 
   let isStopped = false;
@@ -350,7 +355,7 @@ export function createPlayer({
     stop() {
       isStopped = true;
       halt();
-      stopSkipping();
+      finish();
       observer?.disconnect();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', follow);

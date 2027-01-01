@@ -28,6 +28,8 @@ export const ptBR: SiteContent = {
     scrollCue: 'Role para explorar',
     pause: 'Pausar',
     play: 'Continuar',
+    pauseLabel: 'Pausar a cabeça e as habilidades',
+    playLabel: 'Continuar a cabeça e as habilidades',
   },
   projects: {
     kicker: 'Projetos selecionados',

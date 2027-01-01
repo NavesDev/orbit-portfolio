@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { REDUCED_MOTION_QUERY } from '../../constants/media-queries';
 import type { SiteContent } from '../../content/types';
 import { useContent } from '../../hooks/use-content';
+import { useMediaQuery } from '../../hooks/use-media-query';
 import { skillsInUse } from '../../lib/api/content-api';
 import { pickLogos } from '../../lib/opening/logos';
 import { createPlayer, type Player } from '../../lib/opening/player';
@@ -36,6 +37,7 @@ export function Opening({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<Player | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const isStill = useMediaQuery(REDUCED_MOTION_QUERY);
   const { state } = useContent(skillsInUse(locale));
   const logos = useMemo(
     () => (state.status === 'ready' ? pickLogos(state.data.skills) : []),
@@ -62,6 +64,7 @@ export function Opening({
       stage,
       canvas,
       loadHead,
+      // `isStill` is still the server's answer in the first effect.
       isStill: window.matchMedia(REDUCED_MOTION_QUERY).matches,
     });
 
@@ -72,15 +75,15 @@ export function Opening({
       canvas.remove();
       playerRef.current = null;
     };
-  }, []);
+  }, [isStill]);
 
   useEffect(() => {
     playerRef.current?.refresh();
-  }, [logos]);
+  }, [logos, isStill]);
 
   useEffect(() => {
     playerRef.current?.setPaused(isPaused);
-  }, [isPaused]);
+  }, [isPaused, isStill]);
 
   return (
     <>
@@ -96,6 +99,7 @@ export function Opening({
       <button
         type="button"
         className={styles.pause}
+        aria-label={isPaused ? content.playLabel : content.pauseLabel}
         onClick={() => {
           setIsPaused((current) => !current);
         }}
