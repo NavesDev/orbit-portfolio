@@ -35,13 +35,12 @@ export function projectDetail(locale: Locale, slug: string): Endpoint<ProjectDet
   return { path: `/api/v1/projects/${encodeURIComponent(slug)}?locale=${locale}` };
 }
 
+/** No `limit`: the page size is the author's to set, and the API knows it (FR-50). */
 export function timelinePage(
   locale: Locale,
   offset: number = TIMELINE_CONSTANTS.FIRST_PAGE_OFFSET,
 ): Endpoint<GetTimelineOutput> {
-  return {
-    path: `/api/v1/timeline?locale=${locale}&limit=${TIMELINE_CONSTANTS.TIMELINE_PAGE_SIZE}&offset=${offset}`,
-  };
+  return { path: `/api/v1/timeline?locale=${locale}&offset=${offset}` };
 }
 
 export function statFigures(): Endpoint<StatFigures> {

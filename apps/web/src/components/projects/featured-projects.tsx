@@ -12,7 +12,7 @@ import { ProjectCard } from './project-card';
 import cardStyles from './project-card.module.css';
 import styles from './projects-section.module.css';
 
-/** As many as the section shows when it is full (FR-05). */
+/** As many as the section shows by default (FR-05). The real number comes with the cards. */
 const PLACEHOLDERS = ['first', 'second', 'third'] as const;
 
 /** The section's cards, or whatever stands in for them. */

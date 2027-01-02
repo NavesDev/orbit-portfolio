@@ -53,6 +53,12 @@ describe('the public API', () => {
     expect(content.getTimeline).toHaveBeenCalledWith('en-US', 10, 20);
   });
 
+  it('leaves the page size to the settings unless one is asked for (FR-50)', async () => {
+    await getTimelineRoute(request('timeline?offset=4'));
+
+    expect(content.getTimeline).toHaveBeenCalledWith('en-US', null, 4);
+  });
+
   it.each([
     ['locale', 'timeline?locale=pt'],
     ['limit', 'timeline?limit=0'],

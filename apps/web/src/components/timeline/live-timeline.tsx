@@ -12,7 +12,7 @@ import styles from './timeline-section.module.css';
 import { TimelineTrack } from './timeline-track';
 import trackStyles from './timeline-track.module.css';
 
-/** One page of entries, on alternating sides (FR-14). */
+/** The default page of entries, on alternating sides (FR-14). The real size comes with them. */
 const PLACEHOLDERS = ['left', 'right', 'left', 'right'] as const;
 
 /** The first page of the timeline, or whatever stands in for it. */

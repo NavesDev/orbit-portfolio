@@ -76,7 +76,7 @@ describe('the MCP endpoint', () => {
     const { tools } = await (await connect(tokens.full)).listTools();
     const destructive = tools.filter((tool) => tool.annotations?.destructiveHint === true);
 
-    expect(tools).toHaveLength(26);
+    expect(tools).toHaveLength(28);
     expect(destructive.map((tool) => tool.name).sort()).toEqual([
       'delete_project',
       'delete_skill',
@@ -154,6 +154,30 @@ describe('the MCP endpoint', () => {
     });
 
     expect(cicd.data().relatedSkillIds).toEqual([id]);
+  });
+
+  it('reads and edits the settings', async () => {
+    await connect(tokens.full);
+
+    expect((await call('get_settings')).data()).toEqual({
+      featuredProjectsLimit: 3,
+      timelinePageSize: 4,
+    });
+    expect((await call('update_settings', { timelinePageSize: 6 })).data()).toEqual({
+      featuredProjectsLimit: 3,
+      timelinePageSize: 6,
+    });
+
+    const refused = await call('update_settings', { featuredProjectsLimit: 0 });
+
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toMatch(/^featuredProjectsLimit: /);
+
+    await client.close();
+    await connect(tokens.readOnly);
+
+    expect((await call('get_settings')).isError).toBe(false);
+    expect((await call('update_settings', { timelinePageSize: 9 })).text).toContain('content:write');
   });
 
   it('explains a refused value by naming the field', async () => {

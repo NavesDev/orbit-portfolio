@@ -26,11 +26,11 @@ export function readFlag(request: Request, name: string): boolean {
   return value === 'true';
 }
 
-export function readInteger(
+export function readInteger<Fallback extends number | null>(
   request: Request,
   name: string,
-  range: { readonly fallback: number; readonly min: number; readonly max: number },
-): number {
+  range: { readonly fallback: Fallback; readonly min: number; readonly max: number },
+): number | Fallback {
   const value = read(request, name);
 
   if (value === null) {
