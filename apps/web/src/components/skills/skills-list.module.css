@@ -202,6 +202,25 @@
   }
 }
 
+/* Next to the controls: the first group lines up with the heading of the section. */
+@media (min-width: 1400px) {
+  .list {
+    margin-top: 0;
+  }
+
+  .group:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* The controls take the left side, which leaves room for one column. */
+@media (min-width: 1400px) and (max-width: 1699px) {
+  .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 760px) {
   .group {
     grid-template-columns: minmax(0, 1fr);

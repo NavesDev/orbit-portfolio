@@ -436,6 +436,85 @@
   }
 }
 
+/* The controls share the axis of the orbit, and do not drift to the edges. */
+@media (min-width: 761px) and (max-width: 1399px) {
+  .tools,
+  .filters,
+  .controls {
+    justify-content: center;
+  }
+
+  .result {
+    text-align: center;
+  }
+}
+
+/*
+ * The heading and the controls on the left, the orbit or the list on the right.
+ * The content arrives inside wrappers of its own, so they pass the grid of the
+ * section down with `subgrid`.
+ */
+@media (min-width: 1400px) {
+  .section {
+    display: grid;
+    grid-template-columns: clamp(340px, 22vw, 400px) minmax(0, 1180px);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(48px, 3.75vw, 72px);
+    justify-content: center;
+  }
+
+  /* Above the wrappers, which cover the same cell. */
+  .head {
+    z-index: 1;
+    grid-area: 1 / 1;
+  }
+
+  .section > :last-child,
+  .section > :last-child > :has(> .panel) {
+    display: grid;
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template: subgrid / subgrid;
+  }
+
+  /* No skills, or a failed request: there is no panel to sit next to. */
+  .section > :last-child > :not(:has(> .panel)) {
+    grid-column: 2;
+  }
+
+  /* Stays in view while a long list goes by. */
+  .panel {
+    position: sticky;
+    top: 96px;
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+
+  .tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* `min-width`, because a placeholder carries its width inline. */
+  .tools > * {
+    min-width: 100%;
+  }
+
+  .search {
+    flex: none;
+  }
+
+  .stage {
+    grid-area: 1 / 2 / -1 / 2;
+    min-width: 0;
+  }
+
+  /* As tall as the screen allows, so the whole orbit is in view. */
+  .sky {
+    height: clamp(680px, calc(100svh - 180px), 800px);
+    margin-top: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skill,
   .logo,
