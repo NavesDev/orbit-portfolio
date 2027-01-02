@@ -6,6 +6,7 @@ import { browser, CONFIG, stubGithub, testAuth } from '../../../../lib/auth/__te
 import { getAuth } from '../../../../lib/auth/auth';
 import { DELETE, GET as getOne, PATCH } from './[resource]/[id]/route';
 import { GET as list, POST } from './[resource]/route';
+import { GET as getSettings, PATCH as patchSettings } from './settings/route';
 
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn(), unstable_cache: (read: unknown) => read }));
 vi.mock('../../../../lib/auth/auth', () => ({ getAuth: vi.fn() }));
@@ -162,5 +163,38 @@ describe('the admin API', () => {
   it('answers 404 for a resource and an id that do not exist', async () => {
     expect((await post({}, 'constructor')).status).toBe(404);
     expect((await getOne(request('GET', full), at('projects', 'not-a-uuid'))).status).toBe(404);
+  });
+});
+
+describe('/api/v1/admin/settings', () => {
+  it('refuses to read without a token, and to edit with only content:read', async () => {
+    expect((await getSettings(request('GET', null))).status).toBe(401);
+    expect((await patchSettings(request('PATCH', null, {}))).status).toBe(401);
+    expect((await patchSettings(request('PATCH', readOnly, {}))).status).toBe(403);
+    expect(revalidateTag).not.toHaveBeenCalled();
+  });
+
+  it('keeps what is not sent, and expires both lists of the home page (FR-42, FR-50)', async () => {
+    const edited = await patchSettings(request('PATCH', full, { featuredProjectsLimit: 6 }));
+    const expected = { featuredProjectsLimit: 6, timelinePageSize: 4 };
+
+    expect(await edited.json()).toEqual(expected);
+    expect(vi.mocked(revalidateTag).mock.calls).toEqual([
+      ['content:projects', { expire: 0 }],
+      ['content:timeline', { expire: 0 }],
+    ]);
+    expect(await (await getSettings(request('GET', readOnly))).json()).toEqual(expected);
+  });
+
+  it.each([
+    ['a number out of range', { timelinePageSize: 51 }, 'timelinePageSize'],
+    ['a number in quotes', { featuredProjectsLimit: '3' }, 'featuredProjectsLimit'],
+    ['a misspelled setting', { pageSize: 3 }, null],
+  ])('refuses %s', async (_case, body, field) => {
+    const response = await patchSettings(request('PATCH', full, body));
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({ error: { field } });
+    expect(revalidateTag).not.toHaveBeenCalled();
   });
 });

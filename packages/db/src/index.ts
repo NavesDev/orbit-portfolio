@@ -12,6 +12,7 @@
 export { BaseRepository, type Queryable } from './repositories/base.repository.ts';
 export { PostgresSocialLinkRepository } from './repositories/postgres-social-link.repository.ts';
 export { PostgresProjectRepository } from './repositories/postgres-project.repository.ts';
+export { PostgresSettingsRepository } from './repositories/postgres-settings.repository.ts';
 export { PostgresSkillRepository } from './repositories/postgres-skill.repository.ts';
 export { PostgresTimelineRepository } from './repositories/postgres-timeline.repository.ts';
 export { getPool, closePool } from './client.ts';

@@ -85,7 +85,8 @@ composition root in `apps/web/src/lib/`. Same map, split across packages.
 **Rules that decide most design questions here:**
 
 - **Ports are declared by the application layer, implemented by infrastructure.**
-  Four repositories (`Project`, `Timeline`, `Skill`, `SocialLink`) plus `Clock`.
+  Five repositories (`Project`, `Timeline`, `Skill`, `SocialLink`, `Settings`) plus
+  `Clock`.
   Join tables are persisted by the owning aggregate root and never get a
   repository. Skills are referenced by id, never nested inside `Project`.
 - **Repositories do not take a `Locale`; use cases do.** A repository returns

@@ -8,7 +8,7 @@ export function GET(request: Request): Promise<Response> {
     getTimeline(
       readLocale(request),
       readInteger(request, 'limit', {
-        fallback: TIMELINE_CONSTANTS.TIMELINE_PAGE_SIZE,
+        fallback: null,
         min: 1,
         max: TIMELINE_CONSTANTS.MAX_PAGE_SIZE,
       }),

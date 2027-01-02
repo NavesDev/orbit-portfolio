@@ -45,7 +45,7 @@ describe('TimelineSection', () => {
   });
 
   it('renders the first page of entries from the API', async () => {
-    stubApi({ '/api/v1/timeline?locale=pt-BR&limit=4&offset=0': initial });
+    stubApi({ '/api/v1/timeline?locale=pt-BR&offset=0': initial });
     renderSection();
 
     expect(

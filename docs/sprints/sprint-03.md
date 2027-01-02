@@ -50,7 +50,7 @@ Public, no credential:
 | --- | --- |
 | `GET /api/v1/projects?locale=&featured=` | Published projects |
 | `GET /api/v1/projects/{slug}?locale=` | One published project with its skills, or 404 |
-| `GET /api/v1/timeline?locale=&limit=&offset=` | One page and the total |
+| `GET /api/v1/timeline?locale=&limit=&offset=` | One page and the total. Without `limit`, the page size the author set. |
 | `GET /api/v1/skills` | Skills used by published content |
 | `GET /api/v1/social-links` | Published links |
 | `GET /api/v1/stats` | Stat figures; `null` where one is unavailable (FR-22) |
@@ -64,6 +64,9 @@ Authenticated, under `/api/v1/admin`, for `projects`, `timeline`, `skills` and
 | `POST /{resource}` | `content:write` |
 | `PATCH /{resource}/{id}` — an absent field is unchanged, `null` clears it | `content:write` |
 | `DELETE /{resource}/{id}?confirm=` — the item's slug, name, platform or `en-US` title | `content:delete` |
+
+`GET` and `PATCH /settings` read and edit the settings of the site (FR-50), with
+the same scopes.
 
 Publishing is a `PATCH` of `isPublished`. Skills have no draft state, because
 their table has no `is_published` column. The admin prefix keeps cached public

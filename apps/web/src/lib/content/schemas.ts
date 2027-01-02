@@ -98,6 +98,20 @@ const socialLink = z.strictObject({
   sortOrder,
 });
 
+/** Every field is optional: an absent one keeps its value. */
+export const SETTINGS = z
+  .strictObject({
+    featuredProjectsLimit: z
+      .int()
+      .describe('The most featured projects the home page shows. 1 to 50, 3 at first.'),
+    timelinePageSize: z
+      .int()
+      .describe(
+        'How many timeline entries show at first, and how many "show more" adds. 1 to 50, 4 at first.',
+      ),
+  })
+  .partial();
+
 /*
  * `isPublished` is absent from every create: new content is a draft, and saying
  * so is better than ignoring a field that asked for something else.

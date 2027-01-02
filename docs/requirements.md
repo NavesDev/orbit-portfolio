@@ -42,7 +42,7 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 
 | ID | Requirement |
 | --- | --- |
-| FR-05 | MUST list featured, published projects ordered by `sort_order`, then `started_on` descending. |
+| FR-05 | MUST list featured, published projects ordered by `sort_order`, then `started_on` descending, up to the limit the author set (FR-50). |
 | FR-06 | Each card MUST show title, a one-line summary, category, tags and a progress bar reflecting `progress_percent`. The summary is the opening paragraph of `description`, not a column of its own. A tag named after a skill SHOULD show that skill's logo. A project with `image_urls` MUST show the first in place of its SVG. The second replaces it while the pointer is over it or the card has keyboard focus, and on a touch screen while the card is at the center. The project page MUST show all of them in a gallery. |
 | FR-07 | The progress bar MUST animate once, when the card enters the viewport. |
 | FR-08 | A card MUST open a detail view showing description, tags and applied skills, each skill with its logo when it has one. |
@@ -56,7 +56,7 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | FR-11 | MUST list published timeline entries ordered by `started_on` descending. |
 | FR-12 | Each entry MUST show its `kind`, its period in months and years, title, organization and skills, and MUST offer its `description` and `credential_url` in a dialog. |
 | FR-13 | An entry with no `ended_on` MUST render as ongoing, worded per `kind` and per locale — "atual" / "present" for professional and academic, "não expira" / "no expiry" for certification. |
-| FR-14 | MUST render published entries a page at a time, revealing the next page on demand until none remain. |
+| FR-14 | MUST render published entries a page at a time, in pages of the size the author set (FR-50), revealing the next page on demand until none remain. |
 | FR-15 | SHOULD fill a vertical spine proportionally to scroll position and highlight the entries already passed. |
 
 ### Skills
@@ -101,6 +101,7 @@ requirement wins; see [Open against the prototype](#open-against-the-prototype).
 | FR-42 | A write MUST be visible to the next public read. |
 | FR-43 | The public skill list MUST contain only skills that published content uses. |
 | FR-44 | Each section that reads the API MUST have a loading, an error and an empty state; the error MUST offer a retry, and one section's failure MUST NOT affect another. |
+| FR-50 | The author MUST be able to set how many featured projects the home page shows and how many entries a timeline page has, from 1 to 50 each, over HTTP and MCP. Until then they are 3 and 4. |
 
 ## Non-functional
 
@@ -181,4 +182,4 @@ Every requirement is delivered by a phase in [roadmap.md](roadmap.md):
 | FR-25…FR-28 | 4 |
 | NFR-01 verified in production | 5 |
 | WN-01 | 6 |
-| FR-37…FR-44, NFR-15…NFR-17 | 7 |
+| FR-37…FR-44, FR-50, NFR-15…NFR-17 | 7 |

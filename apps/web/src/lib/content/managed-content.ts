@@ -1,8 +1,10 @@
 import {
   type ContentPatch,
   ContentNotFoundError,
+  type DisplaySettingsProperties,
   InvalidContentError,
   ManageProjects,
+  ManageSettings,
   ManageSkills,
   ManageSocialLinks,
   ManageTimeline,
@@ -12,6 +14,7 @@ import {
   exclusively,
   getPool,
   PostgresProjectRepository,
+  PostgresSettingsRepository,
   PostgresSkillRepository,
   PostgresSocialLinkRepository,
   PostgresTimelineRepository,
@@ -84,6 +87,25 @@ export const MANAGED_CONTENT: Readonly<Record<Resource, ManagedResource>> = {
   ),
 };
 
+/** Names the lock that keeps two edits of the settings from undoing each other. */
+const SETTINGS_KEY = 'settings';
+
+/** The settings of the site (FR-50). They decide what the two lists of the home page hold. */
+export const MANAGED_SETTINGS = {
+  get: (): Promise<DisplaySettingsProperties> =>
+    new ManageSettings(new PostgresSettingsRepository(getPool())).get(),
+  update: async (input: unknown): Promise<DisplaySettingsProperties> => {
+    const patch = check(CONTENT_SCHEMAS.SETTINGS, input);
+    const settings = await exclusively(getPool(), SETTINGS_KEY, (db) =>
+      new ManageSettings(new PostgresSettingsRepository(db)).update(patch),
+    );
+
+    expire(['projects', 'timeline']);
+
+    return settings;
+  },
+};
+
 export function findManagedResource(name: string): ManagedResource | null {
   return Object.hasOwn(MANAGED_CONTENT, name) ? MANAGED_CONTENT[name as Resource] : null;
 }
@@ -104,9 +126,7 @@ function managed<Content extends object>(
   const written = async (item: Promise<StoredItem>): Promise<StoredItem> => {
     const result = await item;
 
-    for (const resource of stale) {
-      revalidateTag(CACHE_CONSTANTS.TAGS[resource], { expire: 0 });
-    }
+    expire(stale);
 
     return result;
   };
@@ -126,6 +146,12 @@ function managed<Content extends object>(
     delete: async (id, confirmation) =>
       written(change(id, (items) => items.delete(id, confirmation))),
   };
+}
+
+function expire(stale: readonly Resource[]): void {
+  for (const resource of stale) {
+    revalidateTag(CACHE_CONSTANTS.TAGS[resource], { expire: 0 });
+  }
 }
 
 function check<Output>(schema: z.ZodType<Output>, input: unknown): Output {

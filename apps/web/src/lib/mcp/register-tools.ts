@@ -2,7 +2,12 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import * as SCOPE_CONSTANTS from '../auth/constants/scopes';
-import { MANAGED_CONTENT, type ManagedResource } from '../content/managed-content';
+import {
+  MANAGED_CONTENT,
+  MANAGED_SETTINGS,
+  type ManagedResource,
+} from '../content/managed-content';
+import * as CONTENT_SCHEMAS from '../content/schemas';
 import { toApiError } from '../http/respond';
 
 interface ToolSet {
@@ -71,6 +76,38 @@ export function registerTools(server: McpServer, granted: ReadonlySet<string>): 
       return failure(describe(error));
     }
   };
+
+  server.registerTool(
+    'get_settings',
+    {
+      title: 'Get the settings',
+      description: 'How many featured projects and timeline entries the home page shows.',
+      inputSchema: z.strictObject({}),
+      annotations: READ_ONLY,
+    },
+    () =>
+      run(SCOPE_CONSTANTS.CONTENT_READ, async () => ({
+        summary: 'The settings.',
+        data: await MANAGED_SETTINGS.get(),
+      })),
+  );
+
+  server.registerTool(
+    'update_settings',
+    {
+      title: 'Edit the settings',
+      description:
+        'Changes how many featured projects and timeline entries the home page shows. ' +
+        'Changes the fields sent and keeps the others. Visitors see it at once.',
+      inputSchema: CONTENT_SCHEMAS.SETTINGS,
+      annotations: { ...WRITE, idempotentHint: true },
+    },
+    (input) =>
+      run(SCOPE_CONSTANTS.CONTENT_WRITE, async () => ({
+        summary: 'Updated the settings.',
+        data: await MANAGED_SETTINGS.update(input),
+      })),
+  );
 
   for (const { resource, one, many, confirmBy, hasDrafts } of TOOL_SETS) {
     const name = one.replace('_', ' ');
