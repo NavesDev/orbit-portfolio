@@ -54,66 +54,70 @@ export function SkillsMap({
 
   return (
     <>
-      <div className={styles.tools}>
-        <SkillsSearch query={query} content={content} onChange={setQuery} />
+      <div className={styles.panel}>
+        <div className={styles.tools}>
+          <SkillsSearch query={query} content={content} onChange={setQuery} />
 
-        <div className={styles.views} role="group" aria-label={content.viewLabel}>
-          {[false, true].map((list) => (
-            <button
-              key={String(list)}
-              type="button"
-              className={styles.view}
-              aria-pressed={list === isList}
-              onClick={() => {
-                setIsList(list);
-              }}
-            >
-              {list ? content.listView : content.orbitView}
-            </button>
-          ))}
+          <div className={styles.views} role="group" aria-label={content.viewLabel}>
+            {[false, true].map((list) => (
+              <button
+                key={String(list)}
+                type="button"
+                className={styles.view}
+                aria-pressed={list === isList}
+                onClick={() => {
+                  setIsList(list);
+                }}
+              >
+                {list ? content.listView : content.orbitView}
+              </button>
+            ))}
+          </div>
         </div>
+
+        <div className={styles.controls}>
+          <div className={styles.filters} role="group" aria-label={content.filterLabel}>
+            {[null, ...categories].map((category) => (
+              <button
+                key={category ?? 'all'}
+                type="button"
+                className={styles.filter}
+                aria-pressed={category === active}
+                onClick={() => {
+                  setActive(category);
+                }}
+              >
+                {category === null ? content.allCategories : content.categoryLabels[category]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p className={styles.result} role="status">
+          {search !== null && found.length === 0 ? content.notFound : null}
+        </p>
       </div>
 
-      <div className={styles.controls}>
-        <div className={styles.filters} role="group" aria-label={content.filterLabel}>
-          {[null, ...categories].map((category) => (
-            <button
-              key={category ?? 'all'}
-              type="button"
-              className={styles.filter}
-              aria-pressed={category === active}
-              onClick={() => {
-                setActive(category);
-              }}
-            >
-              {category === null ? content.allCategories : content.categoryLabels[category]}
-            </button>
-          ))}
-        </div>
+      <div className={styles.stage}>
+        {isList ? (
+          <SkillsList
+            skills={skills}
+            search={search}
+            categories={active === null ? categories : [active]}
+            content={content}
+            onOpen={open}
+          />
+        ) : (
+          <SkillsOrbit
+            orbit={orbit}
+            lit={found}
+            isNaming={search !== null}
+            center={content.center}
+            isMoving={!isStill && opened === null}
+            onOpen={open}
+          />
+        )}
       </div>
-
-      <p className={styles.result} role="status">
-        {search !== null && found.length === 0 ? content.notFound : null}
-      </p>
-
-      {isList ? (
-        <SkillsList
-          skills={skills}
-          search={search}
-          categories={active === null ? categories : [active]}
-          content={content}
-          onOpen={open}
-        />
-      ) : (
-        <SkillsOrbit
-          orbit={orbit}
-          lit={found}
-          isNaming={search !== null}
-          center={content.center}
-          isMoving={!isStill && opened === null}
-          onOpen={open}
-        />
-      )}
 
       {opened === null ? null : (
         <SkillModal
