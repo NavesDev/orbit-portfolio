@@ -1,6 +1,6 @@
 # Data Model
 
-PostgreSQL. 6 tables, 2 enums, bilingual content.
+PostgreSQL. 8 tables, 2 enums, bilingual content.
 
 | Table | Purpose |
 | --- | --- |
@@ -11,6 +11,7 @@ PostgreSQL. 6 tables, 2 enums, bilingual content.
 | [`timeline_entries`](#4-timeline_entries) | Professional, academic and certification track |
 | [`project_skill`](#5-project_skill) | Project ↔ skill, with usage note |
 | [`timeline_entry_skill`](#6-timeline_entry_skill) | Timeline entry ↔ skill, with usage note |
+| [`settings`](#7-settings) | How much the home page shows |
 
 Sign-in adds the `auth_*` tables. They belong to the authentication library, not
 to this model: their columns keep the names it expects, and no portfolio table
@@ -394,6 +395,25 @@ Localized columns come back as `jsonb`; the mapper turns them into
 
 ---
 
+## 7. `settings`
+
+What the author sets about the site itself (FR-50).
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `id` | `boolean` | no | PK, always `true`, so there is at most one row |
+| `featured_projects_limit` | `smallint` | no | 1–50. The most featured projects the home page shows. |
+| `timeline_page_size` | `smallint` | no | 1–50. Entries on a page of the timeline. |
+| `created_at` / `updated_at` | `timestamptz` | no | |
+
+Without a row the site uses the defaults, 3 and 4. They live only in the
+`DisplaySettings` value object, so the seed and the migration do not repeat them.
+
+One typed column per setting, rather than a key and a text value: each keeps its
+type and its `CHECK`. A new setting is a migration.
+
+---
+
 ## Relationships
 
 | From | Cardinality | To | On delete |
@@ -481,7 +501,7 @@ The validation functions come before any table that references them in a
 `CHECK`.
 
 `015` adds `skill_relations` and a first set of pairs, for the skills that exist
-when it runs.
+when it runs. `016` adds `settings`, empty.
 
 `009` replaces both validation functions to move the locale set to
 `('en-US', 'pt-BR')` and the required key to `en-US`. It is a replacement

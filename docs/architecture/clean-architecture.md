@@ -101,8 +101,9 @@ src/
 | `Skill` | — | Referenced by both of the above. |
 | `SocialLink` | — | Standalone. |
 
-Four repositories, not six: the join tables are persisted by the owning root's
-repository and never get one of their own.
+Four repositories for six content tables: the join tables are persisted by the
+owning root's repository and never get one of their own. `DisplaySettings` is a
+value object, not an aggregate, and has a fifth, `SettingsRepository`.
 
 **Every entity extends `Entity`, and `Entity` holds only an id.** It carries the
 identity and the equality that follows from it: two entities of the same type
@@ -134,6 +135,7 @@ way.
 | `TimelineRepository` | `listPublished(limit, offset)` → `{ entries, total }`, `listSkillNames(entryId)`, `listAll`, `findById`, `save(entry, skills)`, `delete` |
 | `SkillRepository` | `listAll`, `listPublishedUsage`, `findById`, `save`, `delete` |
 | `SocialLinkRepository` | `listPublished`, `listAll`, `findById`, `save`, `delete` |
+| `SettingsRepository` | `find`, `save` — one set of settings, so no id, no list and no deletion |
 | `IdGenerator` | `next()` — an id for a new entity, so a use case stays testable |
 | `Clock` | `today()` — deferred, no caller yet. See below. |
 | `DeveloperStatsProvider` | `fetchStats()` — public commit and pull-request counts for FR-21 |
