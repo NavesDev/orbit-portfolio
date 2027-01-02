@@ -182,3 +182,10 @@ export { ManageTimeline } from './application/use-cases/content/manage-timeline.
 export type { SkillUsageView, SkillView } from './application/dto/skill-view.ts';
 export { ListProjects, type ListProjectsOutput } from './application/use-cases/projects/list-projects.ts';
 export { ListSkills, type ListSkillsOutput } from './application/use-cases/skills/list-skills.ts';
+export { InvalidDisplaySettingsError } from './domain/errors/invalid-display-settings-error.ts';
+export {
+  DisplaySettings,
+  type DisplaySettingsProperties,
+} from './domain/value-objects/display-settings.ts';
+export type { SettingsRepository } from './application/ports/settings-repository.ts';
+export { ManageSettings } from './application/use-cases/content/manage-settings.ts';
